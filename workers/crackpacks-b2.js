@@ -49,14 +49,19 @@ async function authorize(env) {
     throw new Error("Backblaze Worker secrets are not configured.");
   }
   const basic = b64(env.B2_KEY_ID + ":" + env.B2_APPLICATION_KEY);
-  const response = await fetch("https://api.backblazeb2.com/b2api/v3/b2_authorize_account", {
+  const response = await fetch("https://api.backblazeb2.com/b2api/v4/b2_authorize_account", {
     headers: { Authorization: "Basic " + basic }
   });
   if (!response.ok) throw new Error("Backblaze authorization failed (" + response.status + ").");
   const auth = await response.json();
-  let bucketId = auth.allowed && auth.allowed.bucketId;
+  const storage = auth.apiInfo && auth.apiInfo.storageApi;
+  const apiUrl = storage && storage.apiUrl;
+  const downloadUrl = storage && storage.downloadUrl;
+  if (!apiUrl || !downloadUrl) throw new Error("Backblaze authorization response did not include storage API URLs.");
+  const allowedBuckets = storage.allowed && storage.allowed.buckets || [];
+  let bucketId = allowedBuckets.find(b => b.name === env.B2_BUCKET_NAME)?.id;
   if (!bucketId) {
-    const listed = await fetch(auth.apiUrl + "/b2api/v3/b2_list_buckets", {
+    const listed = await fetch(apiUrl + "/b2api/v4/b2_list_buckets", {
       method: "POST",
       headers: { Authorization: auth.authorizationToken, "Content-Type": "application/json" },
       body: JSON.stringify({ accountId: auth.accountId, bucketName: env.B2_BUCKET_NAME })
@@ -66,7 +71,7 @@ async function authorize(env) {
     bucketId = (data.buckets || []).find(b => b.bucketName === env.B2_BUCKET_NAME)?.bucketId;
   }
   if (!bucketId) throw new Error("The configured Backblaze bucket was not found.");
-  return { ...auth, bucketId };
+  return { ...auth, apiUrl, downloadUrl, bucketId };
 }
 function requireAdmin(request, env) {
   const supplied = request.headers.get("Authorization") || "";
@@ -76,7 +81,7 @@ function requireAdmin(request, env) {
   return true;
 }
 async function listFiles(auth, prefix) {
-  const response = await fetch(auth.apiUrl + "/b2api/v3/b2_list_file_names", {
+  const response = await fetch(auth.apiUrl + "/b2api/v4/b2_list_file_names", {
     method: "POST",
     headers: { Authorization: auth.authorizationToken, "Content-Type": "application/json" },
     body: JSON.stringify({ bucketId: auth.bucketId, prefix, maxFileCount: 1000 })
@@ -133,7 +138,7 @@ async function handle(request, env) {
     const rawName = suppliedPath ? suppliedPath.replace(/\/+$/, "") + "/" + file.name : "uploads/" + file.name;
     let name;
     try { name = cleanName(rawName); } catch (e) { return json(request, { error: e.message }, 400); }
-    const uploadInfoResponse = await fetch(auth.apiUrl + "/b2api/v3/b2_get_upload_url", {
+    const uploadInfoResponse = await fetch(auth.apiUrl + "/b2api/v4/b2_get_upload_url", {
       method: "POST",
       headers: { Authorization: auth.authorizationToken, "Content-Type": "application/json" },
       body: JSON.stringify({ bucketId: auth.bucketId })
@@ -167,7 +172,7 @@ async function handle(request, env) {
     const found = await listFiles(auth, name);
     const file = (found.files || []).find(item => item.fileName === name);
     if (!file) return json(request, { error: "File not found." }, 404);
-    const deleted = await fetch(auth.apiUrl + "/b2api/v3/b2_delete_file_version", {
+    const deleted = await fetch(auth.apiUrl + "/b2api/v4/b2_delete_file_version", {
       method: "POST",
       headers: { Authorization: auth.authorizationToken, "Content-Type": "application/json" },
       body: JSON.stringify({ fileName: name, fileId: file.fileId })
