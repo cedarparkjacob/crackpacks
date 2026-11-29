@@ -60,6 +60,9 @@ async function authorize(env) {
   if (!apiUrl || !downloadUrl) throw new Error("Backblaze authorization response did not include storage API URLs.");
   const allowedBuckets = storage.allowed && storage.allowed.buckets || [];
   let bucketId = allowedBuckets.find(b => b.name === env.B2_BUCKET_NAME)?.id;
+  // Bucket-restricted keys may return the permitted bucket ID with a null name.
+  // If exactly one bucket is allowed, that ID is unambiguous.
+  if (!bucketId && allowedBuckets.length === 1) bucketId = allowedBuckets[0].id;
   if (!bucketId) {
     const listed = await fetch(apiUrl + "/b2api/v4/b2_list_buckets", {
       method: "POST",
