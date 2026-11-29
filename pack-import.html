@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crackpacks · Pack Artwork Import</title>
+<style>
+:root{color-scheme:dark}body{font:16px system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 18px;background:#111827;color:#f9fafb}h1{font-size:1.7rem}p{color:#cbd5e1}label{display:block;margin:18px 0 6px}input{box-sizing:border-box;width:100%;padding:12px;border:1px solid #475569;border-radius:8px;background:#0f172a;color:white}button{margin-top:18px;padding:12px 18px;border:0;border-radius:8px;background:#38bdf8;color:#082f49;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:wait}progress{width:100%;height:18px;margin-top:20px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1220;padding:14px;border-radius:8px;min-height:100px}
+</style>
+</head>
+<body>
+<h1>Crackpacks pack artwork import</h1>
+<p>Imports the pack artwork category from Bulbagarden Archives into the <code>pack-art/</code> folder in the Crackpacks B2 bucket. Original filenames are preserved. Existing files are skipped.</p>
+<p>Enter your Cloudflare Worker admin token. It is used only for these requests and is not saved.</p>
+<label for="token">Admin token</label>
+<input id="token" type="password" autocomplete="off" placeholder="Paste ADMIN_TOKEN">
+<button id="start">Start import</button>
+<progress id="progress" max="95" value="0"></progress>
+<p id="status">Ready.</p>
+<pre id="log" aria-live="polite"></pre>
+<script>
+const endpoint="https://crackpacks-storage.luddenjacob.workers.dev/api/import-bulbagarden";
+const button=document.getElementById("start"), token=document.getElementById("token"), progress=document.getElementById("progress"), status=document.getElementById("status"), log=document.getElementById("log");
+function write(value){log.textContent+=value+"\\n";}
+button.addEventListener("click",async()=>{
+ const secret=token.value.trim(); if(!secret){status.textContent="Enter the admin token first.";return;}
+ button.disabled=true; let start=0, total=95, done=0;
+ try{
+  while(start!==null){
+   status.textContent="Importing files "+(start+1)+"–"+Math.min(start+3,total)+"…";
+   const response=await fetch(endpoint+"?start="+start+"&count=3",{method:"POST",headers:{Authorization:"Bearer "+secret}});
+   const data=await response.json();
+   if(!response.ok||!data.ok)throw new Error(data.error||("Request failed: "+response.status));
+   total=data.total; progress.max=total; done+=data.processed; progress.value=done;
+   for(const item of data.results||[])write(item.status.toUpperCase()+"  "+item.name+(item.size?" ("+Math.round(item.size/1024)+" KB)":""));
+   start=data.nextStart;
+   status.textContent=done+" of "+total+" processed";
+  }
+  status.textContent="Import complete: "+done+" files processed.";
+ }catch(error){status.textContent="Stopped: "+error.message;write("ERROR  "+error.message);}
+ finally{button.disabled=false;token.value="";token.autocomplete="off";}
+});
+</script>
+</body></html>
