@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d18"><title>Pack Image Diagnostics — Crackpacks</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111a2c;--line:#293954;--text:#eef2ff;--muted:#9aa9c1;--cyan:#5ee7ed;--purple:#9b7cff;--green:#65d6a4;--red:#ff8585}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#26365b 0,transparent 55%),var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}.top{padding:17px clamp(16px,4vw,48px);border-bottom:1px solid #ffffff18;display:flex;justify-content:space-between;align-items:center;gap:12px}.top a{color:var(--cyan);text-decoration:none}main{width:min(1400px,calc(100% - 28px));margin:28px auto 60px}h1{font-size:clamp(28px,5vw,46px);line-height:1.05;margin:6px 0 10px;letter-spacing:-.04em}.muted{color:var(--muted)}.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:22px 0}.field{display:grid;gap:6px}.field label{font-size:10px;letter-spacing:.12em;color:var(--muted);font-weight:800}.field select,.btn{background:#0b1322;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 13px;font:inherit}.field select{min-width:min(440px,80vw);max-width:100%}.btn{cursor:pointer}.btn.primary{background:#6d45c7;border-color:#9875ec}.status{padding:12px 14px;border:1px solid var(--line);background:#111a2c;border-radius:12px;margin:12px 0 18px;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px}.tile{min-width:0;border:1px solid var(--line);border-radius:13px;background:#111a2c;padding:12px;display:flex;flex-direction:column;gap:8px}.tile h2{font-size:13px;margin:0}.tile .method{font-size:10px;color:var(--muted);min-height:30px}.preview{height:310px;display:grid;place-items:center;background:radial-gradient(ellipse,#263b60,#0b1322 72%);border-radius:9px;overflow:hidden;position:relative}.preview img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}.preview .css-image{width:100%;height:100%;background-position:center;background-repeat:no-repeat;background-size:contain}.result{font-size:11px;min-height:34px;overflow-wrap:anywhere;color:var(--muted)}.result.ok{color:var(--green)}.result.bad{color:var(--red)}.filename{font-size:10px;color:#c9d4e8;overflow-wrap:anywhere}.small{font-size:11px}.count{font-variant-numeric:tabular-nums;color:var(--cyan)}@media(max-width:520px){.preview{height:260px}.field{width:100%}.field select{width:100%;min-width:0}}
+</style></head><body>
+<header class="top"><strong>CRACKPACKS / IMAGE LAB</strong><a href="/">← Back to Crackpacks</a></header>
+<main><div class="muted" style="font-size:10px;letter-spacing:.18em;font-weight:800;color:var(--cyan)">ISOLATED DIAGNOSTIC · BACKBLAZE B2</div><h1>Pack image loading tests</h1><p class="muted">Ten independent ways to load the same booster pack. This page only uses Pocket booster artwork in the Backblaze <code>pack-art/</code> folder. Original Base Set pack art is excluded.</p>
+<div class="controls"><div class="field"><label for="packSelect">BOOSTER IMAGE</label><select id="packSelect"><option>Loading file list…</option></select></div><button class="btn primary" id="run">Run all 10 tests</button><button class="btn" id="refresh">Refresh file list</button></div>
+<div class="status" id="status">Connecting to the Backblaze file list…</div><div class="small muted" style="margin:0 0 12px">Selected file: <span class="filename" id="selectedFile">—</span> · <span class="count" id="loadedCount">0 / 10 loaded</span></div>
+<section class="grid" id="grid"></section></main>
+<script>
+(() => {
+"use strict";
+const API="https://crackpacks-storage.luddenjacob.workers.dev";
+const BASE=API+"/file/";
+const FALLBACK=[
+"A1_Booster_Charizard_EN.png","A1_Booster_Mewtwo_EN.png","A1_Booster_Pikachu_EN.png",
+"A1a_Booster_EN.png","A2_Booster_Dialga_EN.png","A2_Booster_Palkia_EN.png","A2a_Booster_EN.png","A2b_Booster_EN.png",
+"A3_Booster_Lunala_EN.png","A3_Booster_Solgaleo_EN.png","A3a_Booster_EN.png","A3b_Booster_EN.png",
+"A4_Booster_Ho-Oh_EN.png","A4_Booster_Lugia_EN.png","A4a_Booster_EN.png","A4b_Booster_EN.png",
+"B1_Booster_Mega_Altaria_EN.png","B1_Booster_Mega_Blaziken_EN.png","B1_Booster_Mega_Gyarados_EN.png",
+"B1a_Booster_EN.png","B2_Booster_EN.png","B2a_Booster_EN.png","B2b_Booster_EN.png",
+"B3_Booster_EN.png","B3a_Booster_EN.png","B3b_Booster_EN.png","B4_Booster_EN.png","B4a_Booster_EN.png","B4b_Booster_EN.png",
+"C1_Booster_Mega_Mewtwo_X.png","C1_Booster_Pikachu.png"
+];
+const tests=[
+["1 · Direct image URL","Plain img.src assignment."],
+["2 · Encoded URL","Encode each path segment before assigning img.src."],
+["3 · Fetch → Blob URL","Fetch through Worker, then display a generated object URL."],
+["4 · No-cache fetch → Blob","Fetch with cache:no-store, then display the response blob."],
+["5 · Image preload","Load with new Image(), then attach the successfully loaded source."],
+["6 · CSS background image","Load the image as a CSS background-image."],
+["7 · Picture / source","Use picture and source srcset rather than img.src directly."],
+["8 · ArrayBuffer → Blob","Fetch bytes, create a typed Blob, then display."],
+["9 · Cache-busted direct URL","Append a unique query string to the direct file URL."],
+["10 · Async decoding","Use HTMLImageElement.decode() before inserting the image."]
+];
+const $=s=>document.querySelector(s);
+const grid=$("#grid");
+let files=[];
+function url(name){return BASE+name.split("/").map(encodeURIComponent).join("/")}
+function setResult(i,text,ok){const el=$("#result-"+i);el.textContent=text;el.className="result "+(ok===true?"ok":ok===false?"bad":"");}
+function addImg(parent,src){const img=document.createElement("img");img.alt="Selected Pokémon TCG Pocket booster pack";img.src=src;parent.appendChild(img);return img;}
+function renderTiles(){
+ grid.innerHTML="";
+ tests.forEach(([title,desc],i)=>{
+  const tile=document.createElement("article");tile.className="tile";
+  const h=document.createElement("h2");h.textContent=title;
+  const method=document.createElement("div");method.className="method";method.textContent=desc;
+  const preview=document.createElement("div");preview.className="preview";preview.id="preview-"+i;
+  const file=document.createElement("div");file.className="filename";file.id="file-"+i;
+  const result=document.createElement("div");result.className="result";result.id="result-"+i;result.textContent="Waiting to run…";
+  tile.append(h,method,preview,file,result);grid.appendChild(tile);
+ });
+}
+function current(){return $("#packSelect").value}
+async function test(i,name){
+ const target=$("#preview-"+i);target.innerHTML="";$("#file-"+i).textContent=name;setResult(i,"Loading…");
+ const raw=BASE+"pack-art/"+name,encoded=url("pack-art/"+name);
+ try{
+  if(i===0){const img=addImg(target,raw);await waitImage(img);}
+  if(i===1){const img=addImg(target,encoded);await waitImage(img);}
+  if(i===2){const r=await fetch(encoded);if(!r.ok)throw new Error("HTTP "+r.status);const blob=await r.blob();const object=URL.createObjectURL(blob);const img=addImg(target,object);img.dataset.objectUrl=object;await waitImage(img);}
+  if(i===3){const r=await fetch(encoded,{cache:"no-store",mode:"cors"});if(!r.ok)throw new Error("HTTP "+r.status);const blob=await r.blob();const object=URL.createObjectURL(blob);const img=addImg(target,object);img.dataset.objectUrl=object;await waitImage(img);}
+  if(i===4){const preloader=new Image();preloader.crossOrigin="anonymous";preloader.src=encoded;await waitImage(preloader);const img=addImg(target,preloader.currentSrc||preloader.src);await waitImage(img);}
+  if(i===5){const el=document.createElement("div");el.className="css-image";el.style.backgroundImage='url("'+encoded.replace(/"/g,"%22")+'")';target.appendChild(el);await waitImageUrl(encoded);}
+  if(i===6){const picture=document.createElement("picture");const source=document.createElement("source");source.srcset=encoded;source.type="image/png";picture.appendChild(source);const img=document.createElement("img");img.alt="Booster pack";picture.appendChild(img);target.appendChild(picture);img.src=encoded;await waitImage(img);}
+  if(i===7){const r=await fetch(encoded);if(!r.ok)throw new Error("HTTP "+r.status);const bytes=await r.arrayBuffer();const blob=new Blob([new Uint8Array(bytes)],{type:r.headers.get("content-type")||"image/png"});const object=URL.createObjectURL(blob);const img=addImg(target,object);img.dataset.objectUrl=object;await waitImage(img);}
+  if(i===8){const img=addImg(target,encoded+"?test="+Date.now());await waitImage(img);}
+  if(i===9){const img=new Image();img.decoding="async";img.src=encoded;await img.decode();img.alt="Booster pack";target.appendChild(img);}
+  const img=target.querySelector("img");const dims=img?img.naturalWidth+" × "+img.naturalHeight:"background image loaded";
+  setResult(i,"SUCCESS · "+dims,true);
+ }catch(e){setResult(i,"FAILED · "+(e&&e.message||String(e)),false);}
+ updateCount();
+}
+function waitImage(img){return new Promise((resolve,reject)=>{if(img.complete){img.naturalWidth?resolve():reject(new Error("Image completed with no pixels"));return;}img.onload=()=>resolve();img.onerror=()=>reject(new Error("Image request failed (CORS, missing object, or response type)"));setTimeout(()=>reject(new Error("Timed out after 15 seconds")),15000);});}
+function waitImageUrl(src){return new Promise((resolve,reject)=>{const img=new Image();img.onload=resolve;img.onerror=()=>reject(new Error("Background image request failed"));img.src=src;setTimeout(()=>reject(new Error("Timed out after 15 seconds")),15000);});}
+function updateCount(){const n=tests.filter((_,i)=>$("#result-"+i).classList.contains("ok")).length;$("#loadedCount").textContent=n+" / 10 loaded";}
+async function runAll(){const name=current();if(!name)return;$("#selectedFile").textContent=name;$("#loadedCount").textContent="0 / 10 loaded";for(let i=0;i<10;i++)test(i,name);}
+async function loadFiles(){
+ $("#status").textContent="Requesting the actual B2 object listing from the storage Worker…";
+ try{
+  const r=await fetch(API+"/api/list?prefix=pack-art%2F",{cache:"no-store"});
+  if(!r.ok)throw new Error("List endpoint returned HTTP "+r.status);
+  const data=await r.json();const names=(data.items||[]).map(x=>String(x.name||"").replace(/^pack-art\//,"")).filter(n=>n&&!/base.?set/i.test(n)&&/\.(png|jpe?g|webp|gif)$/i.test(n));
+  if(!names.length)throw new Error("The Worker returned no pack-art objects.");
+  files=[...new Set(names)].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  $("#status").textContent="Connected · "+files.length+" non-Base-Set image files found in Backblaze.";
+ }catch(e){
+  files=FALLBACK;
+  $("#status").textContent="Could not read the B2 listing ("+(e.message||e)+"). Showing known Pocket pack filenames as a fallback; each test will still report whether the object exists.";
+ }
+ const sel=$("#packSelect");sel.innerHTML="";
+ files.forEach((name,i)=>{const o=document.createElement("option");o.value=name;o.textContent=name;sel.appendChild(o)});
+ $("#selectedFile").textContent=current()||"—";
+}
+$("#run").addEventListener("click",runAll);
+$("#refresh").addEventListener("click",async()=>{await loadFiles();runAll()});
+$("#packSelect").addEventListener("change",()=>{const n=current();$("#selectedFile").textContent=n;});
+renderTiles();loadFiles().then(runAll);
+})();
+</script></body></html>
