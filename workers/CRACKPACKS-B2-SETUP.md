@@ -18,7 +18,7 @@ Uploads and deletes require `Authorization: Bearer <ADMIN_TOKEN>`. File reads an
 Run from the repository root with Wrangler installed and authenticated to the Cloudflare account:
 
 ```sh
-npx wrangler deploy --config wrangler-crackpacks.toml
+npx wrangler deploy --config wrangler.toml
 ```
 
 Wrangler will publish a `workers.dev` URL. In the Worker settings, add these secrets:
@@ -27,14 +27,14 @@ Wrangler will publish a `workers.dev` URL. In the Worker settings, add these sec
 - `B2_APPLICATION_KEY` — the matching application key secret
 - `ADMIN_TOKEN` — a long random token used only by the administrator for uploads/deletes
 
-The bucket name is already configured in `wrangler-crackpacks.toml`. Do not put any of these secrets in the website's HTML/JavaScript or commit them to Git.
+The bucket name is already configured in `wrangler.toml`. Do not put any of these secrets in the website's HTML/JavaScript or commit them to Git.
 
 You can also set the secrets with Wrangler:
 
 ```sh
-npx wrangler secret put B2_KEY_ID --config wrangler-crackpacks.toml
-npx wrangler secret put B2_APPLICATION_KEY --config wrangler-crackpacks.toml
-npx wrangler secret put ADMIN_TOKEN --config wrangler-crackpacks.toml
+npx wrangler secret put B2_KEY_ID --config wrangler.toml
+npx wrangler secret put B2_APPLICATION_KEY --config wrangler.toml
+npx wrangler secret put ADMIN_TOKEN --config wrangler.toml
 ```
 
 ## Smoke test
