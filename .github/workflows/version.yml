@@ -1,0 +1,67 @@
+name: Update Crackpacks version
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "version.json"
+      - "version.js"
+      - ".github/workflows/version.yml"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: crackpacks-version
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Increment version metadata
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+
+            node <<'NODE'
+          const fs = require("fs");
+          const file = "version.json";
+          const data = JSON.parse(fs.readFileSync(file, "utf8"));
+          const match = String(data.version || "").match(/^v(\d+)$/);
+          if (!match) throw new Error("Invalid Crackpacks version in version.json");
+          const next = Number(match[1]) + 1;
+          data.version = "v" + String(next).padStart(2, "0");
+          data.commit = (process.env.SOURCE_SHA || "").slice(0, 7);
+          data.updated = new Date().toISOString();
+          fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
+          console.log("Crackpacks version: " + data.version);
+          NODE
+
+            git add version.json
+            git commit -m "Update Crackpacks version"
+            if git push origin HEAD:main; then
+              echo "Version metadata published."
+              exit 0
+            fi
+            echo "Push race on attempt $attempt; retrying."
+            sleep "$attempt"
+          done
+
+          echo "Could not publish version metadata after five attempts."
+          exit 1
