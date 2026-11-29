@@ -100,6 +100,73 @@ async function handle(request, env) {
   }
   const auth = await authorize(env);
 
+  if (request.method === "POST" && url.pathname === "/api/import-bulbagarden") {
+    if (!requireAdmin(request, env)) return json(request, { error: "Unauthorized." }, 401);
+    const start = Math.max(0, Number.parseInt(url.searchParams.get("start") || "0", 10) || 0);
+    const count = Math.min(3, Math.max(1, Number.parseInt(url.searchParams.get("count") || "3", 10) || 3));
+    const category = "Category:Pokémon TCG Pocket packs";
+    const api = new URL("https://archives.bulbagarden.net/w/api.php");
+    api.search = new URLSearchParams({
+      action: "query", list: "categorymembers", cmtitle: category,
+      cmtype: "file", cmlimit: "500", format: "json"
+    }).toString();
+    const listing = await fetch(api.toString(), { headers: { "User-Agent": "CrackpacksMediaImporter/1.0 (https://crackpacks.org)" } });
+    if (!listing.ok) throw new Error("Could not read the Bulbagarden category (" + listing.status + ").");
+    const listingData = await listing.json();
+    const members = listingData.query && listingData.query.categorymembers || [];
+    const batch = members.slice(start, start + count);
+    const existing = await listFiles(auth, "pack-art/");
+    const known = new Set((existing.files || []).map(file => file.fileName));
+    const results = [];
+    for (const member of batch) {
+      const original = member.title.replace(/^File:/, "");
+      const objectName = cleanName("pack-art/" + original);
+      if (known.has(objectName)) {
+        results.push({ name: original, status: "already-exists" });
+        continue;
+      }
+      const source = "https://archives.bulbagarden.net/wiki/Special:FilePath/" + encodeURIComponent(original);
+      const imageResponse = await fetch(source, { redirect: "follow", headers: { "User-Agent": "CrackpacksMediaImporter/1.0 (https://crackpacks.org)" } });
+      if (!imageResponse.ok || !imageResponse.url.startsWith("https://archives.bulbagarden.net/")) {
+        results.push({ name: original, status: "download-failed", code: imageResponse.status });
+        continue;
+      }
+      const type = (imageResponse.headers.get("Content-Type") || "").split(";")[0].toLowerCase();
+      if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(type)) {
+        results.push({ name: original, status: "unsupported-type", type });
+        continue;
+      }
+      const bytes = await imageResponse.arrayBuffer();
+      if (bytes.byteLength > 8 * 1024 * 1024) {
+        results.push({ name: original, status: "too-large", size: bytes.byteLength });
+        continue;
+      }
+      const info = await fetch(auth.apiUrl + "/b2api/v4/b2_get_upload_url", {
+        method: "POST",
+        headers: { Authorization: auth.authorizationToken, "Content-Type": "application/json" },
+        body: JSON.stringify({ bucketId: auth.bucketId })
+      });
+      if (!info.ok) throw new Error("Could not obtain Backblaze upload URL.");
+      const uploadInfo = await info.json();
+      const digest = await crypto.subtle.digest("SHA-1", bytes);
+      const sha1 = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
+      const uploaded = await fetch(uploadInfo.uploadUrl, {
+        method: "POST",
+        headers: {
+          Authorization: uploadInfo.authorizationToken,
+          "X-Bz-File-Name": encodeURIComponent(objectName),
+          "Content-Type": type,
+          "X-Bz-Content-Sha1": sha1
+        },
+        body: bytes
+      });
+      if (!uploaded.ok) throw new Error("Backblaze upload failed for " + original + " (" + uploaded.status + ").");
+      results.push({ name: original, status: "uploaded", size: bytes.byteLength });
+    }
+    return json(request, { ok: true, total: members.length, start, processed: batch.length,
+      nextStart: start + batch.length < members.length ? start + batch.length : null, results });
+  }
+
   if (request.method === "GET" && url.pathname === "/api/list") {
     const prefix = url.searchParams.get("prefix") || "";
     if (prefix && (prefix.includes("\\") || prefix.split("/").some(x => x === "." || x === ".."))) {
