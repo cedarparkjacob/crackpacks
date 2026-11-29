@@ -114,23 +114,23 @@ function rememberPackForSet(set,pack){const saved=loadSelections(),packBySet={..
 function fillSets(){sets=(Array.isArray(window.__unused)?window.__unused:[]);const fromCatalog=Array.isArray(catalog.sets)?catalog.sets:[];sets=fromCatalog.length?fromCatalog:[...new Map(catalog.map(c=>[c.set,{code:c.set,name:c.set_name||c.set}])).values()];sets=sets.filter(s=>s.code&&catalog.some(c=>c.set===s.code));const saved=loadSelections(),preferred=sets.some(x=>x.code===saved.set)?saved.set:(sets[0]?.code||'');$('#setSelect').innerHTML=sets.map(s=>'<option value="'+esc(s.code)+'">'+esc(s.code+' · '+setName(s))+'</option>').join('');if(preferred)$('#setSelect').value=preferred;if(sets.length)updatePackSelect(true)}
 function updatePackSelect(restore=false){const set=$('#setSelect').value,names=packNames(set),saved=loadSelections(),previous=$('#packSelect').value;$('#packSelect').innerHTML='';if(names.length===1){$('#packSelect').add(new Option(names[0],names[0]));$('#packSelect').value=names[0];$('#packSelect').disabled=true}else{$('#packSelect').disabled=false;$('#packSelect').add(new Option('All booster artwork / card pools',''));names.forEach(n=>$('#packSelect').add(new Option(n,n)));const preferred=restore?(saved.packBySet?.[set]??(saved.set===set?saved.pack:'')):(saved.packBySet?.[set]??previous);$('#packSelect').value=names.includes(preferred)?preferred:''}rememberPackForSet(set,$('#packSelect').value);$('#packTitle').textContent=setName(sets.find(s=>s.code===$('#setSelect').value)||{name:'BOOSTER'}).toUpperCase();const l=layout($('#setSelect').value);$('#packSub').textContent=l==='deluxe'?'4 CARDS · DELUXE PACK':l==='bonus'?'5 + BONUS CARD · 6 POSSIBLE':'5 CARDS · DIGITAL SIMULATION';const rates=l==='bonus'?'This set family uses the 5-card pack table plus a 5.238% sixth-card shiny bonus.':l==='shiny-slots'?'This set family includes shiny rarities in the 4th and 5th slots.':'This set family uses the standard 5-card slot model.';$('#oddsNote').textContent='Rare pack: 0.05% (1 in 2,000). '+rates;updatePackArt()}
 const POCKET_PACK_FILES={
- A1:[['charizard','A1_Booster_Charizard_EN.png'],['mewtwo','A1_Booster_Mewtwo_EN.png'],['pikachu','A1_Booster_Pikachu_EN.png']],
- A1a:[['','A1a_Booster_EN.png']],
- A2:[['dialga','A2_Booster_Dialga_EN.png'],['palkia','A2_Booster_Palkia_EN.png']],
- A2a:[['','A2a_Booster_EN.png']],A2b:[['','A2b_Booster_EN.png']],
- A3:[['lunala','A3_Booster_Lunala_EN.png'],['solgaleo','A3_Booster_Solgaleo_EN.png']],
- A3a:[['','A3a_Booster_EN.png']],A3b:[['','A3b_Booster_EN.png']],
- A4:[['ho-oh','A4_Booster_Ho-Oh_EN.png'],['lugia','A4_Booster_Lugia_EN.png']],
- A4a:[['','A4a_Booster_EN.png']],A4b:[['','A4b_Booster_EN.png']],
- B1:[['altaria','B1_Booster_Mega_Altaria_EN.png'],['blaziken','B1_Booster_Mega_Blaziken_EN.png'],['gyarados','B1_Booster_Mega_Gyarados_EN.png']],
- B1a:[['','B1a_Booster_EN.png']],B2:[['','B2_Booster_EN.png']],B2a:[['','B2a_Booster_EN.png']],B2b:[['','B2b_Booster_EN.png']],
- B3:[['','B3_Booster_EN.png']],B3a:[['','B3a_Booster_EN.png']],B3b:[['','B3b_Booster_EN.png']],
- B4:[['','B4_Booster_EN.png']],B4a:[['','B4a_Booster_EN.png']],B4b:[['','B4b_Booster_EN.png']],
- C1:[['mega mewtwo','C1_Booster_Mega_Mewtwo_X.png'],['pikachu','C1_Booster_Pikachu.png']]
+ A1:[['charizard','A1 Booster Charizard EN.png'],['mewtwo','A1 Booster Mewtwo EN.png'],['pikachu','A1 Booster Pikachu EN.png']],
+ A1a:[['','A1a Booster EN.png']],
+ A2:[['dialga','A2 Booster Dialga EN.png'],['palkia','A2 Booster Palkia EN.png']],
+ A2a:[['','A2a Booster EN.png']],A2b:[['','A2b Booster EN.png']],
+ A3:[['lunala','A3 Booster Lunala EN.png'],['solgaleo','A3 Booster Solgaleo EN.png']],
+ A3a:[['','A3a Booster EN.png']],A3b:[['','A3b Booster EN.png']],
+ A4:[['ho-oh','A4 Booster Ho-Oh EN.png'],['lugia','A4 Booster Lugia EN.png']],
+ A4a:[['','A4a Booster EN.png']],A4b:[['','A4b Booster EN.png']],
+ B1:[['altaria','B1 Booster Mega Altaria EN.png'],['blaziken','B1 Booster Mega Blaziken EN.png'],['gyarados','B1 Booster Mega Gyarados EN.png']],
+ B1a:[['','B1a Booster EN.png']],B2:[['','B2 Booster EN.png']],B2a:[['','B2a Booster EN.png']],B2b:[['','B2b Booster EN.png']],
+ B3:[['','B3 Booster EN.png']],B3a:[['','B3a Booster EN.png']],B3b:[['','B3b Booster EN.png']],
+ B4:[['','B4 Booster EN.png']],B4a:[['','B4a Booster EN.png']],B4b:[['','B4b Booster EN.png']],
+ C1:[['mega mewtwo','C1 Booster Mega Mewtwo X.png'],['pikachu','C1 Booster Pikachu.png']]
 };
 const PACK_IMAGE_BASE='https://crackpacks-storage.luddenjacob.workers.dev/file/pack-art/';
 function packFileUrl(file){return PACK_IMAGE_BASE+String(file).split('/').map(encodeURIComponent).join('/')}
-const DEFAULT_PACK_ART=packFileUrl('A1_Booster_Charizard_EN.png');
+const DEFAULT_PACK_ART=packFileUrl('A1 Booster Charizard EN.png');
 function normalizePackName(value){return String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
 function updatePackArt(){
  const code=String($('#setSelect')?.value||'').trim(),selected=normalizePackName($('#packSelect')?.value),choices=POCKET_PACK_FILES[code]||[];
@@ -142,7 +142,7 @@ function updatePackArt(){
  img.src=src;top.src=src;
  img.alt=(match?.[1]||'Pokémon TCG Pocket')+' booster pack';
 }
-const BASE_PACK_ARTS=['A1_Booster_Charizard_EN.png','A1_Booster_Mewtwo_EN.png','A1_Booster_Pikachu_EN.png'].map(packFileUrl);let currentBasePackArt=0;function setBasePackArt(index){currentBasePackArt=index;const src=BASE_PACK_ARTS[index],img=$('#pack .pack-art'),top=$('#pack .pack-fizzle-top');img.src=src;top.src=src;img.alt=['Charizard','Blastoise','Venusaur'][index]+' Base Set booster pack'}function shuffleBasePackArt(){let next=currentBasePackArt;while(next===currentBasePackArt)next=Math.floor(Math.random()*BASE_PACK_ARTS.length);setBasePackArt(next)}
+const BASE_PACK_ARTS=['A1 Booster Charizard EN.png','A1 Booster Mewtwo EN.png','A1 Booster Pikachu EN.png'].map(packFileUrl);let currentBasePackArt=0;function setBasePackArt(index){currentBasePackArt=index;const src=BASE_PACK_ARTS[index],img=$('#pack .pack-art'),top=$('#pack .pack-fizzle-top');img.src=src;top.src=src;img.alt=['Charizard','Blastoise','Venusaur'][index]+' Base Set booster pack'}function shuffleBasePackArt(){let next=currentBasePackArt;while(next===currentBasePackArt)next=Math.floor(Math.random()*BASE_PACK_ARTS.length);setBasePackArt(next)}
 let openingQueue=[],visibleOpeningCards=new Map(),openingPackCount=0,historyShown=0,historyObserver=null,openGesture=null,expanded=false,openingBusy=false,revealTimer=null,openAnimationTimer=null;
 let previousBodyOverflow='';function expandPack(){if(openingBusy)return;previousBodyOverflow=document.body.style.overflow;document.body.style.overflow='hidden';expanded=true;$('#stage').classList.add('expanded');$('#stage').classList.remove('ready-to-open','cards-active');$('#openInstruction').textContent='Hold for 1 second or swipe across the pack to tear it open';$('#status').textContent='';}
 function collapsePack(){document.body.style.overflow=previousBodyOverflow;clearTimeout(revealTimer);clearTimeout(openAnimationTimer);clearTimeout(holdToOpen);stageStart=null;openingQueue=[];openingBusy=false;expanded=false;$('#stage').classList.remove('expanded','ready-to-open','cards-active','multi-opening','complete');$('#openingCards').innerHTML='';visibleOpeningCards.clear();$('#openBtn').disabled=false;$('#stageClose').textContent='✕ Close';}
