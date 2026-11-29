@@ -331,7 +331,7 @@ document.addEventListener('click',e=>{if(e.target.id==='moreRecent'){appendRecen
 let previewPreviousOverflow='';
 function showCardPreview(card,img){if(!card)return;const overlay=$('#cardPreview'),source=img?.currentSrc||img?.src||image(card);if(!source)return;$('#cardPreviewImage').src=source;$('#cardPreviewImage').alt='';previewPreviousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');}
 function hideCardPreview(){const overlay=$('#cardPreview');if(!overlay.classList.contains('open'))return;overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');$('#cardPreviewImage').removeAttribute('src');document.body.style.overflow=previewPreviousOverflow;}
-const previewTargets='.opening-card,.cp-card,.recent-pack-cards>div,.pull';
+const previewTargets='.cp-card,.recent-pack-cards>div,.pull';
 document.addEventListener('click',e=>{if($('#cardPreview').classList.contains('open'))return;const host=e.target.closest(previewTargets);if(!host||e.target.closest('button'))return;const inBinder=host.closest('#binderWorkspace');if(inBinder&&(!host.hasAttribute('data-binder-remove')||binderEditMode))return;const img=host.matches('img')?host:host.querySelector('img');if(!img)return;const id=host.dataset.cardId||host.closest('[data-card-id]')?.dataset.cardId;const card=id?catalog.find(c=>String(c.id)===String(id)):catalog.find(c=>displayName(c)===img.alt);if(!card)return;e.preventDefault();showCardPreview(card,img)},true);
 let previewStart=null;
 $('#cardPreview').addEventListener('pointerdown',e=>{previewStart={x:e.clientX,y:e.clientY}});
