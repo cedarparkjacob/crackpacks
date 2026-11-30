@@ -63,7 +63,115 @@
 #cardPreview.open{display:flex}#cardPreview img{display:block;max-width:min(92vw,620px);max-height:88dvh;width:auto;height:auto;object-fit:contain;border-radius:12px;box-shadow:0 24px 80px #000c;pointer-events:none}
 .opening-card,.cp-card,.recent-pack-cards>div,.pull{touch-action:pan-x pan-y}
 
-#accountPanel input{background:#090d18;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text);min-width:190px}#accountPanel .row{gap:9px}</style></head><body id="top">
+#accountPanel input{background:#090d18;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text);min-width:190px}#accountPanel .row{gap:9px}
+/* Responsive viewport-test layout: shared components, device-appropriate presentation. */
+html{min-width:320px;scrollbar-gutter:stable}
+body{min-width:320px;overflow-x:hidden}
+img,svg,canvas,video{max-width:100%}
+button,.btn,.tab,input,select{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.top{padding-inline:clamp(12px,3vw,38px);gap:12px}
+main{width:min(1320px,calc(100% - clamp(20px,4vw,64px)))}
+.hero{min-width:0}
+.hero>div,.hero>section{min-width:0}
+.quick{justify-content:flex-end}
+.cp-card-grid{grid-template-columns:repeat(auto-fill,minmax(clamp(132px,15vw,190px),1fr))}
+.cp-tools{grid-template-columns:minmax(190px,1.7fr) minmax(150px,1fr) repeat(3,minmax(115px,1fr))}
+.cp-binder-toolbar>*{max-width:100%}
+.cp-binder-scroll{overscroll-behavior-y:contain}
+.pack-stage{width:100%;min-width:0}
+.pack-stage.expanded{width:100%;width:100vw;height:100vh;height:100svh;height:100dvh;min-height:100svh;min-height:100dvh}
+.pack-stage.expanded .opening-cards{padding-top:max(64px,env(safe-area-inset-top));padding-bottom:max(118px,env(safe-area-inset-bottom))}
+.pack-stage.expanded.multi-opening .opening-pack-group .opening-card{max-height:42dvh}
+.opening-pack-group{width:min(100%,1050px)}
+.opening-card{max-width:100%}
+#cardPreview{padding-inline:clamp(12px,3vw,32px)}
+#cardPreview img{max-width:min(92vw,720px);max-height:88svh;max-height:88dvh}
+@media (min-width:1100px){
+ main{margin-top:34px}
+ .cp-card-grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:15px}
+ .panel{padding:24px}
+}
+@media (min-width:600px) and (max-width:950px){
+ main{width:calc(100% - 36px);margin-top:24px}
+ .hero{align-items:flex-start}
+ .quick{justify-content:flex-start}
+ .cp-tools{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .cp-tools input{grid-column:span 2}
+ .cp-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .cp-binder-grid{gap:9px}
+ .pack-stage.expanded .pack{width:min(58vw,360px);height:min(65dvh,540px)}
+}
+@media (max-width:599px){
+ .top{height:58px;padding-inline:12px}
+ .brand{gap:7px;font-size:13px}
+ .brand .mark{width:30px;height:30px}
+ .top>.btn{padding:8px 9px;font-size:10px}
+ main{width:calc(100% - 20px);margin:18px auto 48px}
+ .hero{gap:14px;margin:12px 0 18px}
+ .hero h1{font-size:clamp(30px,9vw,42px)}
+ .hero p{font-size:13px}
+ .quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .metric{padding:9px 8px;min-width:0}
+ .metric strong{font-size:19px}
+ .metric span{font-size:8px;letter-spacing:.04em}
+ .tabs{gap:6px;margin-bottom:14px;padding-bottom:10px}
+ .tab{padding:9px 11px;font-size:11px}
+ .panel{padding:12px;border-radius:14px;margin-bottom:13px}
+ .controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .controls .field:first-child,.controls button{grid-column:1/-1}
+ .cp-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .cp-tools input{grid-column:1/-1}
+ .cp-filter-toggle{padding-inline:8px;font-size:11px;overflow:hidden;text-overflow:ellipsis}
+ .cp-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .cp-card-info{padding:7px}
+ .cp-binder-toolbar{gap:8px;padding:10px}
+ .cp-binder-toolbar .grow{min-width:100%}
+ .cp-binder-head{align-items:flex-start}
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stats-subgrid{grid-template-columns:1fr}
+ .barrow{grid-template-columns:84px minmax(0,1fr) 40px;gap:6px}
+ .luck-table{max-width:100%}
+ .pack-stage{min-height:300px}
+ .pack-stage.expanded .pack{width:min(76vw,320px);height:min(62dvh,480px);max-height:62dvh}
+ .pack-stage.expanded .opening-cards{padding: max(62px,env(safe-area-inset-top)) 8px max(104px,env(safe-area-inset-bottom))}
+ .opening-pack-group{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:7px 0 12px}
+ .opening-pack-group+.opening-pack-group{margin-top:12px;padding-top:14px}
+ .opening-pack-group .opening-card,
+ .pack-stage.expanded.multi-opening .opening-pack-group .opening-card{grid-column:auto!important;grid-row:auto!important;height:clamp(145px,54vw,225px);max-height:36dvh}
+ .opening-card:nth-child(n){grid-column:auto;grid-row:auto}
+ .opening-complete-actions{gap:8px}
+ .opening-complete-actions button{min-width:0;flex:1;padding:14px 9px}
+ .modal{padding:10px}
+ .modalbox{padding:14px;max-height:90svh;max-height:90dvh}
+}
+@media (max-width:370px){
+ .quick{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cp-tools{grid-template-columns:1fr}
+ .cp-tools input{grid-column:auto}
+ .cp-filter-toggle{font-size:12px}
+ .opening-pack-group .opening-card,
+ .pack-stage.expanded.multi-opening .opening-pack-group .opening-card{height:clamp(132px,51vw,190px)}
+}
+@media (max-width:760px) and (orientation:landscape){
+ .pack-stage.expanded .pack{width:min(34vw,250px);height:min(76svh,76dvh,390px);max-height:76dvh}
+ .pack-stage.expanded .opening-cards{padding-top:max(42px,env(safe-area-inset-top));padding-bottom:max(82px,env(safe-area-inset-bottom))}
+ .opening-pack-group{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .opening-pack-group .opening-card,
+ .pack-stage.expanded.multi-opening .opening-pack-group .opening-card{height:clamp(100px,34vw,180px);max-height:55dvh}
+ .opening-pack-group+.opening-pack-group{margin-top:9px;padding-top:10px}
+ .pack-stage.expanded.complete .opening-complete-actions{left:12px;right:12px;bottom:max(8px,env(safe-area-inset-bottom))}
+ .opening-complete-actions button{min-height:48px;padding:8px 12px}
+}
+@media (pointer:coarse){
+ .btn,.tab,.cp-filter-toggle,.cp-card-action,.opening-complete-actions button{min-height:42px}
+ .cp-filter-menu label{min-height:40px}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+</style></head><body id="top">
 <header class="top"><a class="brand" href="/"><span class="mark">P</span><span>POCKET<span style="color:#9aa9c1">DEX</span><small>CRACK PACKS</small></span></a><button class="btn" type="button" disabled aria-label="Isolated viewport testing mode">Viewport test · Local only</button></header><section id="accountPanel" class="panel" hidden style="display:none;width:min(1180px,calc(100% - 30px));margin:14px auto"><div class="row" style="justify-content:space-between"><div><strong id="accountHeading">Local-only mode</strong><p class="notice" id="accountStatus">Your progress is saved in this browser. Sign in to sync it across devices.</p></div><button class="btn" id="accountClose" type="button">Close</button></div><div id="accountControls" class="row" style="margin-top:12px"><input id="accountEmail" type="email" autocomplete="email" placeholder="Email address"><input id="accountPassword" type="password" autocomplete="current-password" placeholder="Password"><button class="btn primary" id="emailSignIn" type="button">Sign in</button><button class="btn" id="emailSignUp" type="button">Create account</button><button class="btn" id="googleSignIn" type="button">Continue with Google</button><button class="btn" id="signOut" type="button" style="display:none">Sign out</button></div><p class="notice" id="accountMessage" aria-live="polite"></p></section>
 <main><section class="hero"><div><div class="eyebrow">THE VIRTUAL BOOSTER EXPERIENCE</div><h1>Crack <span>Packs.</span></h1><p>Open simulated Pokémon TCG Pocket boosters, build a separate pull collection, chase rare cards, and make binders from your hits.</p></div><div class="quick"><div class="metric"><strong id="packTotal">0</strong><span>PACKS OPENED</span></div><div class="metric"><strong id="cardTotal">0</strong><span>CARDS PULLED</span></div><div class="metric"><strong id="uniqueTotal">0</strong><span>UNIQUE PULLS</span></div></div></section>
 <nav class="tabs"><button class="tab active" data-tab="open">Open packs</button><button class="tab" data-tab="collection">Pull collection</button><button class="tab" data-tab="stats">Statistics</button><button class="tab" data-tab="binders">Binders</button></nav>
