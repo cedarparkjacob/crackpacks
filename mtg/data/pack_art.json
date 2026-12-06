@@ -29,24 +29,6 @@
       "file": "6ED booster.jpg"
     }
   ],
-  "7ed": [
-    {
-      "kind": "standard",
-      "file": "7ED Sampler.jpg"
-    }
-  ],
-  "8ed": [
-    {
-      "kind": "standard",
-      "file": "8ED Sampler.jpg"
-    }
-  ],
-  "9ed": [
-    {
-      "kind": "standard",
-      "file": "9ED Sampler.jpg"
-    }
-  ],
   "arn": [
     {
       "kind": "standard",
@@ -352,10 +334,6 @@
     }
   ],
   "snc": [
-    {
-      "kind": "collector",
-      "file": "SNC Collector Booster Sample Pack.jpg"
-    },
     {
       "kind": "welcome",
       "file": "SNC Welcome Booster.png"
