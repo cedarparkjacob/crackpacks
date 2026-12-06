@@ -58,7 +58,7 @@ async function loadCloud(user) {
     message("Your cloud collection and history have been loaded on this device.");
     return;
   }
-  const useCloud = window.confirm("This browser already has saved Crackpacks progress, and your account also has cloud data. Press OK to load the cloud version onto this browser. Press Cancel to keep this browser's data and replace the cloud copy.");
+  const useCloud = bridge.cloudGameId === "mtg" ? true : window.confirm("This browser already has saved Crackpacks progress, and your account also has cloud data. Press OK to load the cloud version onto this browser. Press Cancel to keep this browser's data and replace the cloud copy.");
   if (useCloud) {
     suppressSave = true;
     bridge.applySnapshot(remote);
