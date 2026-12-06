@@ -1,0 +1,408 @@
+{
+  "lea": [
+    {
+      "kind": "standard",
+      "file": "Alpha booster.jpg"
+    }
+  ],
+  "2ed": [
+    {
+      "kind": "standard",
+      "file": "Unlimited booster.jpg"
+    }
+  ],
+  "3ed": [
+    {
+      "kind": "standard",
+      "file": "Revised booster.jpg"
+    }
+  ],
+  "4ed": [
+    {
+      "kind": "standard",
+      "file": "4ED booster.jpg"
+    }
+  ],
+  "6ed": [
+    {
+      "kind": "standard",
+      "file": "6ED booster.jpg"
+    }
+  ],
+  "7ed": [
+    {
+      "kind": "standard",
+      "file": "7ED Sampler.jpg"
+    }
+  ],
+  "8ed": [
+    {
+      "kind": "standard",
+      "file": "8ED Sampler.jpg"
+    }
+  ],
+  "9ed": [
+    {
+      "kind": "standard",
+      "file": "9ED Sampler.jpg"
+    }
+  ],
+  "arn": [
+    {
+      "kind": "standard",
+      "file": "Arabian Nights booster.jpg"
+    }
+  ],
+  "atq": [
+    {
+      "kind": "standard",
+      "file": "Antiquities booster.jpg"
+    }
+  ],
+  "leg": [
+    {
+      "kind": "standard",
+      "file": "Legends booster.jpg"
+    }
+  ],
+  "drk": [
+    {
+      "kind": "standard",
+      "file": "The Dark booster.jpg"
+    }
+  ],
+  "fem": [
+    {
+      "kind": "standard",
+      "file": "Fallen Empires booster.jpg"
+    }
+  ],
+  "hml": [
+    {
+      "kind": "standard",
+      "file": "HML booster.jpg"
+    }
+  ],
+  "ice": [
+    {
+      "kind": "standard",
+      "file": "ICE booster.jpg"
+    }
+  ],
+  "mir": [
+    {
+      "kind": "standard",
+      "file": "MIR booster.jpg"
+    }
+  ],
+  "vis": [
+    {
+      "kind": "standard",
+      "file": "VIS booster.jpg"
+    }
+  ],
+  "por": [
+    {
+      "kind": "standard",
+      "file": "POR booster.jpg"
+    }
+  ],
+  "ptk": [
+    {
+      "kind": "standard",
+      "file": "P3K booster.jpg"
+    }
+  ],
+  "tmp": [
+    {
+      "kind": "standard",
+      "file": "TMP booster 2.jpg"
+    }
+  ],
+  "2x2": [
+    {
+      "kind": "draft",
+      "file": "2X2 Draft Booster.png"
+    }
+  ],
+  "afr": [
+    {
+      "kind": "collector",
+      "file": "AFR Collector Booster.png"
+    },
+    {
+      "kind": "set",
+      "file": "AFR Set Booster.png"
+    }
+  ],
+  "blb": [
+    {
+      "kind": "play",
+      "file": "BLB Play Booster.png"
+    }
+  ],
+  "clb": [
+    {
+      "kind": "set",
+      "file": "CLB Set Booster.png"
+    }
+  ],
+  "cmr": [
+    {
+      "kind": "draft",
+      "file": "CMR draft booster.png"
+    }
+  ],
+  "dft": [
+    {
+      "kind": "collector",
+      "file": "DFT Collector Booster.png"
+    },
+    {
+      "kind": "promo",
+      "file": "DFT Promo Booster.png"
+    }
+  ],
+  "dmu": [
+    {
+      "kind": "jumpstart",
+      "file": "DMU Jumpstart Booster.png"
+    },
+    {
+      "kind": "welcome",
+      "file": "DMU Welcome Booster.png"
+    }
+  ],
+  "eld": [
+    {
+      "kind": "standard",
+      "file": "ELD booster.png"
+    },
+    {
+      "kind": "collector",
+      "file": "ELD Collector Booster.png"
+    }
+  ],
+  "fdn": [
+    {
+      "kind": "premium",
+      "file": "FDN Premium Booster.png"
+    },
+    {
+      "kind": "collector",
+      "file": "FND Collector Booster.png"
+    },
+    {
+      "kind": "play",
+      "file": "FND Play Booster.png"
+    }
+  ],
+  "grn": [
+    {
+      "kind": "theme",
+      "file": "GRN Theme boosters.png"
+    }
+  ],
+  "hou": [
+    {
+      "kind": "standard",
+      "file": "HOU booster.png"
+    }
+  ],
+  "inr": [
+    {
+      "kind": "collector",
+      "file": "INR Collector Booster.png"
+    }
+  ],
+  "j25": [
+    {
+      "kind": "jumpstart",
+      "file": "J25 Jumpstart Booster.png"
+    }
+  ],
+  "khm": [
+    {
+      "kind": "collector",
+      "file": "KHM Collector Booster.jpg"
+    }
+  ],
+  "lci": [
+    {
+      "kind": "collector",
+      "file": "LCI Collector Booster.png"
+    },
+    {
+      "kind": "prerelease",
+      "file": "LCI Prerelease Booster.png"
+    }
+  ],
+  "ltr": [
+    {
+      "kind": "jumpstart",
+      "file": "LTR Jumpstart booster.png"
+    }
+  ],
+  "m10": [
+    {
+      "kind": "standard",
+      "file": "M10 6-card booster.jpg"
+    }
+  ],
+  "m11": [
+    {
+      "kind": "standard",
+      "file": "Magic2011Booster.jpg"
+    }
+  ],
+  "m12": [
+    {
+      "kind": "standard",
+      "file": "M12 6-card booster.jpg"
+    }
+  ],
+  "m13": [
+    {
+      "kind": "standard",
+      "file": "M13 6-card booster.jpg"
+    }
+  ],
+  "m20": [
+    {
+      "kind": "standard",
+      "file": "M20 booster pack.jpg"
+    }
+  ],
+  "mat": [
+    {
+      "kind": "epilogue",
+      "file": "MAT Epilogue Booster.png"
+    }
+  ],
+  "mh2": [
+    {
+      "kind": "standard",
+      "file": "MH2 Booster.png"
+    }
+  ],
+  "mkm": [
+    {
+      "kind": "collector",
+      "file": "MKM Collector Booster.png"
+    },
+    {
+      "kind": "play",
+      "file": "MKM Play Booster.png"
+    }
+  ],
+  "mom": [
+    {
+      "kind": "jumpstart",
+      "file": "MOM Jumpstart booster.png"
+    },
+    {
+      "kind": "welcome",
+      "file": "MOM Welcome Booster.png"
+    },
+    {
+      "kind": "promo",
+      "file": "MOM Promo Pack.png"
+    }
+  ],
+  "one": [
+    {
+      "kind": "prerelease",
+      "file": "ONE Prerelease Booster.png"
+    },
+    {
+      "kind": "welcome",
+      "file": "ONE Welcome Booster.png"
+    },
+    {
+      "kind": "jumpstart",
+      "file": "ONEJumpstartPhy1.png"
+    }
+  ],
+  "otj": [
+    {
+      "kind": "play",
+      "file": "OTJ Play Booster.png"
+    }
+  ],
+  "pip": [
+    {
+      "kind": "collector",
+      "file": "PIP Collector Booster.png"
+    }
+  ],
+  "rna": [
+    {
+      "kind": "standard",
+      "file": "RNA booster.png"
+    },
+    {
+      "kind": "collector",
+      "file": "RNA Collector booster.jpg"
+    }
+  ],
+  "rvr": [
+    {
+      "kind": "collector",
+      "file": "RVR Collector Booster.png"
+    }
+  ],
+  "snc": [
+    {
+      "kind": "collector",
+      "file": "SNC Collector Booster Sample Pack.jpg"
+    },
+    {
+      "kind": "welcome",
+      "file": "SNC Welcome Booster.png"
+    }
+  ],
+  "thb": [
+    {
+      "kind": "collector",
+      "file": "THB Collector Boosters.png"
+    },
+    {
+      "kind": "theme",
+      "file": "THB Theme Boosters.jpg"
+    }
+  ],
+  "tsr": [
+    {
+      "kind": "draft",
+      "file": "TSR Draft Pack.png"
+    }
+  ],
+  "uma": [
+    {
+      "kind": "standard",
+      "file": "UMA Booster pack.png"
+    }
+  ],
+  "unf": [
+    {
+      "kind": "standard",
+      "file": "UNF Booster.png"
+    }
+  ],
+  "woe": [
+    {
+      "kind": "collector",
+      "file": "WOE Collector Booster.png"
+    }
+  ],
+  "znr": [
+    {
+      "kind": "set",
+      "file": "ZNR Set Booster.png"
+    },
+    {
+      "kind": "welcome",
+      "file": "ZNR Welcome Booster.png"
+    }
+  ]
+}
