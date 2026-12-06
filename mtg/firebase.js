@@ -29,7 +29,7 @@ function localHasData(snapshot) {
   const s = snapshot?.state || {};
   return !!(s.packs || Object.keys(s.pulls || {}).length || (s.history || []).length || (s.binders || []).length);
 }
-function cloudDoc(uid) { return doc(db, "users", uid, "crackpacks-login-test", "main"); }
+function cloudDoc(uid) { return doc(db, "users", uid, "crackpacks", "mtg"); }
 async function writeCloud(snapshot) {
   if (!currentUser) return;
   await setDoc(cloudDoc(currentUser.uid), {
@@ -58,7 +58,8 @@ async function loadCloud(user) {
     message("Your cloud collection and history have been loaded on this device.");
     return;
   }
-  const useCloud = window.confirm("This browser already has saved Crackpacks progress, and your account also has cloud data. Press OK to load the cloud version onto this browser. Press Cancel to keep this browser's data and replace the cloud copy.");
+  const useCloud = true; // MTG always restores the account copy without a conflict dialog.
+  if (false) window.confirm("This browser already has saved Crackpacks progress, and your account also has cloud data. Press OK to load the cloud version onto this browser. Press Cancel to keep this browser's data and replace the cloud copy.");
   if (useCloud) {
     suppressSave = true;
     bridge.applySnapshot(remote);
@@ -71,8 +72,8 @@ async function loadCloud(user) {
 }
 function setSignedInUI(user) {
   $("accountToggle").textContent = user ? "Account · " + (user.displayName || user.email || "Signed in") : "Account · Local only";
-  $("accountHeading").textContent = user ? "Signed in" : "Track your progress";
-  $("accountStatus").textContent = user ? "Cloud sync is enabled for " + (user.email || user.uid) + "." : "Sign in to save your pulls across devices, or continue as a guest without saving.";
+  $("accountHeading").textContent = user ? "Signed in" : "Local-only mode";
+  $("accountStatus").textContent = user ? "Cloud sync is enabled for " + (user.email || user.uid) + "." : "Your progress is saved in this browser. Sign in to sync it across devices.";
   $("emailSignIn").style.display = user ? "none" : "";
   $("emailSignUp").style.display = user ? "none" : "";
   $("googleSignIn").style.display = user ? "none" : "";
@@ -94,13 +95,13 @@ $("googleSignIn").addEventListener("click", async () => {
   try { const provider = new GoogleAuthProvider(); await signInWithPopup(auth, provider); }
   catch (e) { message(e.message, true); }
 });
-$("signOut").addEventListener("click", async () => { try { await signOut(auth); message("Signed out. Choose guest mode to continue without saving."); } catch (e) { message(e.message, true); } });
+$("signOut").addEventListener("click", async () => { try { await signOut(auth); message("Signed out. This browser continues saving locally."); } catch (e) { message(e.message, true); } });
 
 onAuthStateChanged(auth, async user => {
   currentUser = user;
   cloudReady = false;
   setSignedInUI(user);
-  if (!user) { message("Choose whether to sign in or continue as a guest."); window.dispatchEvent(new CustomEvent("crackpacks:auth-state",{detail:{signedIn:false}})); return; }
+  if (!user) { message("Local-only saving is active. You can use the simulator without an account."); return; }
   message("Checking your cloud save…");
   try {
     await loadCloud(user);
@@ -108,7 +109,6 @@ onAuthStateChanged(auth, async user => {
   } catch (e) {
     message("Signed in, but cloud sync could not load: " + e.message, true);
   }
-  window.dispatchEvent(new CustomEvent("crackpacks:auth-state",{detail:{signedIn:true}}));
 });
 window.addEventListener("crackpacks:local-save", () => {
   if (!currentUser || !cloudReady || suppressSave) return;
