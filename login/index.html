@@ -353,7 +353,7 @@ async function init(){load();updateTop();try{const r=await fetch(CATALOG,{cache:
 function closeLoginGate(){const p=$('#accountPanel');p.classList.remove('login-gate');p.style.display='none';}
 function enterGuestMode(){guestMode=true;state={packs:0,pulls:{},history:[],binders:[]};updateTop();document.body.classList.add('guest-mode');$('main .hero p').textContent='Open one simulated Pokémon TCG Pocket booster at a time. No account or saved progress required.';$('#modeSelect').value='one';$('#modeSelect').disabled=true;$('#modeSelect').closest('.field').style.display='none';$('#accountToggle').textContent='Sign in to save progress';closeLoginGate();$('#status').textContent='Guest mode · one pack at a time · nothing is saved';}
 $('#continueGuest').addEventListener('click',enterGuestMode);
-window.addEventListener('crackpacks:auth-state',e=>{if(e.detail?.signedIn){guestMode=false;document.body.classList.remove('guest-mode');closeLoginGate();$('#accountToggle').textContent='Account · Signed in';}else if(!guestMode){const p=$('#accountPanel');p.classList.add('login-gate');p.style.display='grid';}});
+const authHeadingObserver=new MutationObserver(()=>{if($('#accountHeading').textContent.trim()==='Signed in'){guestMode=false;document.body.classList.remove('guest-mode');closeLoginGate();}});authHeadingObserver.observe($('#accountHeading'),{childList:true,characterData:true,subtree:true});
 init();
 })();
-</script><script type="module" src="firebase.js"></script><script src="../immersive-player.js?v=crackpacks-immersive-2" defer></script><script src="/version.js"></script></body></html>
+</script><script type="module" src="/firebase.js"></script><script src="../immersive-player.js?v=crackpacks-immersive-2" defer></script><script src="/version.js"></script></body></html>
