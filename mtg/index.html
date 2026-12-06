@@ -400,10 +400,10 @@ async function initMtg(){load();updateTop();try{const [a,b]=await Promise.all([f
  }
  async function mtgSheet(node,slot,code){
   if(!node)return[];
-  if(node.query){const found=await mtgSearch(node.query);if(found.length)return found}
-  if(node.code){const m=String(node.code).match(/^([a-z0-9]+)(?:\/([CURMB]))?$/i);if(m){const suffix=({C:'common',U:'uncommon',R:'rare',M:'mythic',B:'basic'})[(m[2]||'').toUpperCase()];const q='set:'+m[1]+(suffix?(suffix==='basic'?' t:basic':' rarity:'+suffix):'');const found=await mtgSearch(q);if(found.length)return found}}
-  if(node.any?.length){const first=mtgWeighted(node.any),ordered=[first,...node.any.filter(x=>x!==first)];for(const option of ordered){const found=await mtgSheet(option,slot,code);if(found.length)return found}}
-  const fallback=code?mtgSheetFallback(code,slot):'';return fallback?mtgSearch(fallback):[];
+  if(node.query){try{const found=await mtgSearch(node.query);if(found.length)return found}catch(e){console.warn('MTG sheet query failed; trying alternatives',node.query,e)}}
+  if(node.code){const m=String(node.code).match(/^([a-z0-9]+)(?:\/([CURMB]))?$/i);if(m){const suffix=({C:'common',U:'uncommon',R:'rare',M:'mythic',B:'basic'})[(m[2]||'').toUpperCase()];const q='set:'+m[1]+(suffix?(suffix==='basic'?' t:basic':' rarity:'+suffix):'');try{const found=await mtgSearch(q);if(found.length)return found}catch(e){console.warn('MTG code sheet query failed',node.code,e)}}}
+  if(node.any?.length){const first=mtgWeighted(node.any),ordered=[first,...node.any.filter(x=>x!==first)];for(const option of ordered){try{const found=await mtgSheet(option,slot,code);if(found.length)return found}catch(e){console.warn('MTG alternate sheet failed',e)}}}
+  const fallback=code?mtgSheetFallback(code,slot):'';if(fallback){try{return await mtgSearch(fallback)}catch(e){console.warn('MTG final sheet fallback failed',fallback,e)}}return[];
  }
  async function mtgDraw(code,pack){
   const def=boosterIndex[code+'-'+pack];if(!def)throw Error('No booster definition for '+code+'-'+pack);
