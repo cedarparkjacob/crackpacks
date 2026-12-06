@@ -84,7 +84,7 @@ body.guest-mode .hero{margin-bottom:18px}body.guest-mode #open>.notice{display:n
 <div id="cardPreview" aria-hidden="true" role="dialog" aria-label="Enlarged card preview"><img id="cardPreviewImage" alt=""></div>
 <script>
 (()=>{'use strict';
-const LOGIN_TEST=true;let guestMode=false;const STORE='crackpacks.mtg.v1',CATALOG='https://raw.githubusercontent.com/cedarparkjacob/poke/main/data/cards.json',IMG='https://raw.githubusercontent.com/Vociferix/ptcgp-images/master/';
+const LOGIN_TEST=false;let guestMode=false;const STORE='crackpacks.mtg.v1',CATALOG='https://raw.githubusercontent.com/cedarparkjacob/poke/main/data/cards.json',IMG='https://raw.githubusercontent.com/Vociferix/ptcgp-images/master/';
 const $=s=>document.querySelector(s);
 const tear=$("#pack .tear");for(let i=0;i<27;i++){const bulb=document.createElement("span");bulb.className="bulb";bulb.style.setProperty("--i",i);tear.appendChild(bulb)}let catalog=[],sets=[],state={packs:0,pulls:{},history:[],binders:[]},activeBinder=null,lastCards=[],collectionView=[],collectionShown=0,pullView=[],pullShown=0,collectionObserver=null,pullObserver=null;
 window.__crackpacksGetCard=id=>catalog.find(c=>String(c.id)===String(id))||null;
@@ -120,10 +120,10 @@ function chooseCard(pool,g){let candidates=pool.filter(c=>group(c)===g);if(!cand
 function draw(code,pack){const pool=poolFor(code,pack);if(!pool.length)return[];const rare=Math.random()<.0005;const l=layout(code),count=l==='deluxe'?4:(l==='bonus'?5:5),cards=[];for(let i=1;i<=count;i++){const g=chooseWeighted(weights(code,i,rare));cards.push(chooseCard(pool,g))}if(l==='bonus'&&!rare&&Math.random()<.05238){const shiny=chooseWeighted([['shiny1',68.2],['shiny2',31.8]]);cards.push(chooseCard(pool,shiny))}return cards}
 function displayName(c){return c.name||'Unknown card'}function image(c){return IMG+(c.image||'')}
 function updateTop(){$('#packTotal').textContent=state.packs.toLocaleString();$('#cardTotal').textContent=Object.values(state.pulls).reduce((n,x)=>n+x,0).toLocaleString();$('#uniqueTotal').textContent=Object.keys(state.pulls).length.toLocaleString()}
-const SELECTION_STORE='pocketdex.crackpacks2.selection.v1';
+const SELECTION_STORE='crackpacks.mtg.selection.v1';
 function loadSelections(){try{return JSON.parse(localStorage.getItem(SELECTION_STORE)||'{}')||{}}catch(e){return{}}}
 function saveSelections(patch){localStorage.setItem(SELECTION_STORE,JSON.stringify({...loadSelections(),...patch}));window.dispatchEvent(new Event('crackpacks:local-save'))}
- window.__crackpacksReady=new Promise(resolve=>window.__crackpacksResolveReady=resolve);window.__crackpacksBridge={getSnapshot:()=>({state:JSON.parse(JSON.stringify(state)),selections:loadSelections()}),applySnapshot:(v)=>{if(v?.state){state={packs:0,pulls:{},history:[],binders:[],...v.state};localStorage.setItem(STORE,JSON.stringify(state))}if(v?.selections){localStorage.setItem(SELECTION_STORE,JSON.stringify(v.selections))}historyShown=0;updateTop();renderStats();renderRecentPacks();renderCollection();renderBinders();window.dispatchEvent(new Event('crackpacks:cloud-loaded'))}};
+ window.__crackpacksReady=new Promise(resolve=>window.__crackpacksResolveReady=resolve);window.__crackpacksBridge={cloudGameId:'mtg',getSnapshot:()=>({state:JSON.parse(JSON.stringify(state)),selections:loadSelections()}),applySnapshot:(v)=>{if(v?.state){state={packs:0,pulls:{},history:[],binders:[],...v.state};localStorage.setItem(STORE,JSON.stringify(state))}if(v?.selections){localStorage.setItem(SELECTION_STORE,JSON.stringify(v.selections))}historyShown=0;updateTop();renderStats();renderRecentPacks();renderCollection();renderBinders();window.dispatchEvent(new Event('crackpacks:cloud-loaded'))}};
 function rememberPackForSet(set,pack){const saved=loadSelections(),packBySet={...(saved.packBySet||{}),[set]:pack};saveSelections({set,pack,packBySet})}
 function fillSets(){sets=(Array.isArray(window.__unused)?window.__unused:[]);const fromCatalog=Array.isArray(catalog.sets)?catalog.sets:[];sets=fromCatalog.length?fromCatalog:[...new Map(catalog.map(c=>[c.set,{code:c.set,name:c.set_name||c.set}])).values()];sets=sets.filter(s=>s.code&&catalog.some(c=>c.set===s.code));const saved=loadSelections(),preferred=sets.some(x=>x.code===saved.set)?saved.set:(sets[0]?.code||'');$('#setSelect').innerHTML=sets.map(s=>'<option value="'+esc(s.code)+'">'+esc(s.code+' · '+setName(s))+'</option>').join('');if(preferred)$('#setSelect').value=preferred;if(sets.length)updatePackSelect(true)}
 function updatePackSelect(restore=false){const set=$('#setSelect').value,names=packNames(set),saved=loadSelections(),previous=$('#packSelect').value;$('#packSelect').innerHTML='';if(names.length===1){$('#packSelect').add(new Option(names[0],names[0]));$('#packSelect').value=names[0];$('#packSelect').disabled=true}else{$('#packSelect').disabled=false;$('#packSelect').add(new Option('All booster artwork / card pools',''));names.forEach(n=>$('#packSelect').add(new Option(n,n)));const preferred=restore?(saved.packBySet?.[set]??(saved.set===set?saved.pack:'')):(saved.packBySet?.[set]??previous);$('#packSelect').value=names.includes(preferred)?preferred:''}rememberPackForSet(set,$('#packSelect').value);$('#packTitle').textContent=setName(sets.find(s=>s.code===$('#setSelect').value)||{name:'BOOSTER'}).toUpperCase();const l=layout($('#setSelect').value);$('#packSub').textContent=l==='deluxe'?'4 CARDS · DELUXE PACK':l==='bonus'?'5 + BONUS CARD · 6 POSSIBLE':'5 CARDS · DIGITAL SIMULATION';const rates=l==='bonus'?'This set family uses the 5-card pack table plus a 5.238% sixth-card shiny bonus.':l==='shiny-slots'?'This set family includes shiny rarities in the 4th and 5th slots.':'This set family uses the standard 5-card slot model.';$('#oddsNote').textContent='Rare pack: 0.05% (1 in 2,000). '+rates;updatePackArt()}
@@ -351,6 +351,65 @@ const authHeadingObserver=new MutationObserver(()=>{if($('#accountHeading').text
  function initPullFilters(){const options=(id,items)=>{$(id).innerHTML=items.map(([v,n])=>'<label><input type="checkbox" value="'+esc(v)+'"> '+esc(n)+'</label>').join('')};options('#cp-set-filter',sets.map(s=>[s.code,s.code.toUpperCase()+' · '+s.name]));options('#cp-region-filter',[['W','White'],['U','Blue'],['B','Black'],['R','Red'],['G','Green']]);options('#cp-rarity-filter',[['common','Common'],['uncommon','Uncommon'],['rare','Rare'],['mythic','Mythic Rare']]);const artists=[...new Set(catalog.map(c=>c.illustrator).filter(Boolean))].sort();options('#cp-artist-filter',artists.map(x=>[x,x]));const types=['Creature','Instant','Sorcery','Artifact','Enchantment','Land','Planeswalker','Battle','Kindred'];options('#cp-type-filter',types.map(x=>[x.toLowerCase(),x]));const copy=$('#collectionTools').cloneNode(true);copy.id='binderCollectionTools';copy.querySelector('#collectionSearch').id='binderCollectionSearch';copy.querySelector('#collectionSort').id='binderCollectionSort';copy.querySelector('#collectionRepeats').id='binderCollectionRepeats';$('#binderTools').innerHTML='';$('#binderTools').appendChild(copy)}
  function cpFilterEntries(entries){const q=cpSearch(),so=cpSelected('set'),ro=cpSelected('region'),ra=cpSelected('rarity'),ar=cpSelected('artist'),ty=cpSelected('type'),ow=cpSelected('ownership');let list=entries.filter(({c,n})=>(!q||[c.name,c.type_line,c.set_name,c.set,c.rarity,c.illustrator,c.number_label].join(' ').toLowerCase().includes(q))&&(!so.length||so.includes(c.set))&&(!ro.length||(c.color_identity||[]).some(x=>ro.includes(x)))&&(!ra.length||ra.includes(c.rarity))&&(!ar.length||ar.includes(c.illustrator||'__unknown__'))&&(!ty.length||ty.some(x=>(c.type_line||'').toLowerCase().includes(x)))&&(!ow.length||(ow.includes('pulled')&&n>0)||(ow.includes('duplicates')&&n>1)||(ow.includes('missing')&&!n)));const cmp=(a,b)=>String(a??'').localeCompare(String(b??''),undefined,{numeric:true,sensitivity:'base'}),sort=cpSort();list.sort((x,y)=>{let n=0;if(sort.startsWith('rarity-')){n=rarityRank(x.c)-rarityRank(y.c)||cmp(x.c.name,y.c.name);if(sort==='rarity-desc')n=-n}else if(sort.startsWith('set-')){n=cmp(x.c.set,y.c.set)||cmp(x.c.number_label,y.c.number_label);if(sort==='set-desc')n=-n}else if(sort.startsWith('copies-')){n=x.n-y.n||cmp(x.c.name,y.c.name);if(sort==='copies-desc')n=-n}else{n=cmp(x.c.name,y.c.name)||cmp(x.c.number_label,y.c.number_label);if(sort==='name-desc')n=-n}return n});return list}
  function renderStats(){const total=Object.values(state.pulls).reduce((a,b)=>a+b,0),unique=Object.keys(state.pulls).length,dupes=total-unique,rar={},types={},bySet={};for(const [id,n] of Object.entries(state.pulls)){const c=catalog.find(x=>String(x.id)===String(id))||catalogById.get(String(id));if(!c)continue;const r=rarityTierName(c),t=c.type_line||'Unknown';rar[r]=(rar[r]||0)+n;types[t]=(types[t]||0)+n;bySet[c.set]=(bySet[c.set]||0)+n}const metric=[['Packs opened',state.packs],['Cards pulled',total],['Unique card printings',unique],['Duplicate copies',dupes],['Duplicate rate',total?(dupes/total*100).toFixed(1)+'%':'0%']];$('#statsGrid').innerHTML=metric.map(x=>'<div class="stat"><strong>'+x[1]+'</strong><span>'+x[0].toUpperCase()+'</span></div>').join('');makeBars('#rarityStats',rar,total,RARITY_ORDER);makeBars('#typeStats',types,total);$('#rarityLuck').innerHTML='<p class="notice">Real booster slot odds are used; rarity expectations are not estimated in this report.</p>';$('#cardTypeLuck').innerHTML='<p class="notice">Card types reflect the actual cards pulled.</p>';$('#luckReport').textContent='Actual booster collation is sampled from the imported Magic Search Engine definitions.';$('#setStats').innerHTML=Object.entries(bySet).map(([k,v])=>'<div class="stats-line"><span>'+esc(setMeta[k]?.name||k)+'</span><strong>'+v+' cards</strong></div>').join('')||'<p class="notice">No cards pulled yet.</p>';$('#packStats').innerHTML='<p class="notice">Pack history is recorded above.</p>';const top=Object.entries(state.pulls).map(([id,n])=>({c:catalog.find(c=>String(c.id)===String(id))||catalogById.get(String(id)),n})).filter(x=>x.c).sort((a,b)=>b.n-a.n).slice(0,15);$('#topPulls').innerHTML=top.map(x=>'<div class="stats-line"><span>'+esc(x.c.name)+' · '+esc(x.c.set.toUpperCase())+'</span><strong>×'+x.n+'</strong></div>').join('')||'<p class="notice">No cards pulled yet.</p>'}
+
+
+ // Reliable MTG sheet resolution. Magic Search Engine uses a few query extensions
+ // that Scryfall does not understand; retry with an equivalent native Scryfall query.
+ async function mtgSearchRaw(query){
+  const key='raw:'+query;if(sheetCache.has(key))return sheetCache.get(key);
+  const task=(async()=>{let url='https://api.scryfall.com/cards/search?'+new URLSearchParams({q:query,unique:'prints',order:'random'}),out=[];
+   while(url&&out.length<500){await mtgPause(110);const r=await fetch(url);if(r.status===404)return out;if(!r.ok){const e=new Error('Scryfall '+r.status+' for '+query);e.status=r.status;throw e}
+    const j=await r.json();out.push(...(j.data||[]).map(cardFromScryfall));url=j.has_more?j.next_page:null}return out})();
+  sheetCache.set(key,task);try{const v=await task;sheetCache.set(key,v);return v}catch(e){sheetCache.delete(key);throw e}
+ }
+ function mtgSimpleQuery(query){
+  const set=query.match(/\be:([a-z0-9]+)/i)?.[1];if(!set)return '';
+  const parts=['set:'+set],num=query.match(/\bnumber:([0-9,-]+)/i)?.[1],rar=query.match(/\br(?::|<=)([curmb])/i)?.[1]?.toLowerCase();
+  if(num)parts.push('number:'+num);
+  if(rar==='c')parts.push('rarity:common');else if(rar==='u')parts.push('rarity:uncommon');else if(rar==='r')parts.push('rarity:rare');else if(rar==='m')parts.push('rarity:mythic');else if(rar==='b')parts.push('type:basic');
+  return parts.join(' ');
+ }
+ async function mtgSearch(query){
+  if(sheetCache.has('final:'+query))return sheetCache.get('final:'+query);
+  let cards=[],firstError=null;try{cards=await mtgSearchRaw(query)}catch(e){firstError=e;if(![400,404].includes(e.status))throw e}
+  if(!cards.length){const fallback=mtgSimpleQuery(query);if(fallback&&fallback!==query){try{cards=await mtgSearchRaw(fallback)}catch(e){if(![400,404].includes(e.status))throw e}}}
+  if(!cards.length&&firstError)throw firstError;
+  sheetCache.set('final:'+query,cards);return cards;
+ }
+ function mtgSheetFallback(code,slot){
+  const s=String(slot||'').replace(/^foil_/,'');
+  if(/basic/.test(s))return 'set:'+code+' t:basic';
+  if(/land/.test(s))return 'set:'+code+' t:land';
+  if(/common/.test(s))return 'set:'+code+' rarity:common';
+  if(/uncommon/.test(s))return 'set:'+code+' rarity:uncommon';
+  if(/rare_mythic|mythic_rare/.test(s))return 'set:'+code+' (r:rare or r:mythic)';
+  if(/mythic/.test(s))return 'set:'+code+' rarity:mythic';
+  if(/rare/.test(s))return 'set:'+code+' rarity:rare';
+  return 'set:'+code;
+ }
+ async function mtgSheet(node,slot,code){
+  if(!node)return[];
+  if(node.query){const found=await mtgSearch(node.query);if(found.length)return found}
+  if(node.code){const m=String(node.code).match(/^([a-z0-9]+)(?:\/([CURMB]))?$/i);if(m){const suffix=({C:'common',U:'uncommon',R:'rare',M:'mythic',B:'basic'})[(m[2]||'').toUpperCase()];const q='set:'+m[1]+(suffix?(suffix==='basic'?' t:basic':' rarity:'+suffix):'');const found=await mtgSearch(q);if(found.length)return found}}
+  if(node.any?.length){const first=mtgWeighted(node.any),ordered=[first,...node.any.filter(x=>x!==first)];for(const option of ordered){const found=await mtgSheet(option,slot,code);if(found.length)return found}}
+  const fallback=code?mtgSheetFallback(code,slot):'';return fallback?mtgSearch(fallback):[];
+ }
+ async function mtgDraw(code,pack){
+  const def=boosterIndex[code+'-'+pack];if(!def)throw Error('No booster definition for '+code+'-'+pack);
+  const variant=mtgWeighted((def.pack||[]).map(x=>({slots:x[0],chance:x[1]})));if(!variant)throw Error('Booster definition has no pack variants');
+  const cards=[],missing=[];
+  for(const [slot,count] of Object.entries(variant.slots)){
+   const sheet=def.sheets?.[slot];if(!sheet){missing.push(slot);continue}
+   const pool=await mtgSheet(sheet,slot,code);if(!pool.length){missing.push(slot);continue}
+   for(let i=0;i<Number(count);i++){
+    let choices=pool;if(!sheet.duplicates){const used=new Set(cards.map(c=>c.id)),fresh=pool.filter(c=>!used.has(c.id));if(fresh.length)choices=fresh}
+    const c=choices[Math.floor(Math.random()*choices.length)];cards.push({...c,is_foil:!!sheet.foil});catalogById.set(String(c.id),c);
+   }
+  }
+  if(!cards.length)throw Error('Scryfall returned no cards for this booster. Missing sheets: '+missing.join(', '));
+  if(missing.length)console.warn('MTG booster sheets not resolved:',missing);
+  return cards;
+ }
 
 initMtg();
 })();
