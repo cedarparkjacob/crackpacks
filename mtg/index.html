@@ -278,7 +278,7 @@ function renderBinders(){
 }
 function editBinder(id,editing=false){activeBinder=id;binderEditMode=editing;renderBinders()}
 $('#saveBinder').addEventListener('click',()=>{const b=state.binders.find(x=>x.id===activeBinder);if(b)b.ids=[...$('#binderPicks').querySelectorAll('input:checked')].map(x=>x.value);save();$('#binderModal').classList.remove('show');renderBinders()});
-$('#createBinder').addEventListener('click',()=>{const name=$('#binderName').value.trim();if(!name)return;const b={id:crypto.randomUUID(),name,ids:[]};state.binders.push(b);activeBinder=b.id;binderEditMode=false;$('#binderName').value='';save();renderBinders()});
+$('#createBinder').addEventListener('click',()=>{const name=$('#binderName').value.trim();if(!name)return;const b={id:crypto.randomUUID(),name,game:'mtg',ids:[]};state.binders.push(b);activeBinder=b.id;binderEditMode=false;$('#binderName').value='';save();renderBinders()});
 $('#binderSelect').addEventListener('change',e=>{activeBinder=e.target.value;binderEditMode=false;renderBinders()});
 $('#binderColumns').addEventListener('change',renderBinders);
 $('#binderList').addEventListener('click',e=>{const open=e.target.closest('[data-binder-open]'),edit=e.target.closest('[data-binder-edit]');if(open||edit){editBinder((open||edit).dataset.binderOpen||(open||edit).dataset.binderEdit,!!edit);return}});
@@ -352,7 +352,7 @@ const authHeadingObserver=new MutationObserver(()=>{if($('#accountHeading').text
   const validIds=new Set(Object.keys(cardData));
   const history=(state.history||[]).filter(x=>x?.set&&validSets.has(String(x.set).toLowerCase()));
   const pulls={};for(const [id,n] of Object.entries(state.pulls||{})){if(validIds.has(String(id)))pulls[id]=n}
-  const binders=(state.binders||[]).map(b=>({...b,ids:(b.ids||[]).filter(id=>validIds.has(String(id)))}));
+  const binders=(state.binders||[]).filter(b=>b.game==='mtg'||(b.ids||[]).some(id=>validIds.has(String(id)))).map(b=>({...b,game:'mtg',ids:(b.ids||[]).filter(id=>validIds.has(String(id)))}));
   state={...state,packs:history.length,pulls,history,binders,cardData};
  }
 
