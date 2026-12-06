@@ -29,7 +29,7 @@ function localHasData(snapshot) {
   const s = snapshot?.state || {};
   return !!(s.packs || Object.keys(s.pulls || {}).length || (s.history || []).length || (s.binders || []).length);
 }
-function cloudDoc(uid) { return doc(db, "users", uid, "crackpacks", "main"); }
+function cloudDoc(uid) { const game = window.__crackpacksBridge?.cloudGameId || "main"; return doc(db, "users", uid, "crackpacks", game); }
 async function writeCloud(snapshot) {
   if (!currentUser) return;
   await setDoc(cloudDoc(currentUser.uid), {
