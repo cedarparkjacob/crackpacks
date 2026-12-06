@@ -71,8 +71,8 @@ async function loadCloud(user) {
 }
 function setSignedInUI(user) {
   $("accountToggle").textContent = user ? "Account · " + (user.displayName || user.email || "Signed in") : "Account · Local only";
-  $("accountHeading").textContent = user ? "Signed in" : "Local-only mode";
-  $("accountStatus").textContent = user ? "Cloud sync is enabled for " + (user.email || user.uid) + "." : "Your progress is saved in this browser. Sign in to sync it across devices.";
+  $("accountHeading").textContent = user ? "Signed in" : "Track your progress";
+  $("accountStatus").textContent = user ? "Cloud sync is enabled for " + (user.email || user.uid) + "." : "Sign in to save your pulls across devices, or continue as a guest without saving.";
   $("emailSignIn").style.display = user ? "none" : "";
   $("emailSignUp").style.display = user ? "none" : "";
   $("googleSignIn").style.display = user ? "none" : "";
@@ -94,7 +94,7 @@ $("googleSignIn").addEventListener("click", async () => {
   try { const provider = new GoogleAuthProvider(); await signInWithPopup(auth, provider); }
   catch (e) { message(e.message, true); }
 });
-$("signOut").addEventListener("click", async () => { try { await signOut(auth); message("Signed out. This browser continues saving locally."); } catch (e) { message(e.message, true); } });
+$("signOut").addEventListener("click", async () => { try { await signOut(auth); message("Signed out. Choose guest mode to continue without saving."); } catch (e) { message(e.message, true); } });
 
 onAuthStateChanged(auth, async user => {
   currentUser = user;
