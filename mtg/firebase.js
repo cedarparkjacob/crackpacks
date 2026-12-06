@@ -59,7 +59,6 @@ async function loadCloud(user) {
     return;
   }
   const useCloud = true; // MTG always restores the account copy without a conflict dialog.
-  if (false) window.confirm("This browser already has saved Crackpacks progress, and your account also has cloud data. Press OK to load the cloud version onto this browser. Press Cancel to keep this browser's data and replace the cloud copy.");
   if (useCloud) {
     suppressSave = true;
     bridge.applySnapshot(remote);
