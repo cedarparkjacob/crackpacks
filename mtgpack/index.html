@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d18"><title>MTG Pack Visual Tests</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111a2c;--line:#293954;--text:#eef2ff;--muted:#9aa9c1;--cyan:#5ee7ed;--purple:#9b7cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#26365b 0,transparent 55%),var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#090d18ed;border-bottom:1px solid var(--line);padding:16px clamp(14px,4vw,44px);backdrop-filter:blur(12px)}
+.head{max-width:1300px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+h1{font-size:20px;margin:0}header p{margin:3px 0 0;color:var(--muted);font-size:11px}
+.controls{display:flex;align-items:end;gap:9px;flex-wrap:wrap}.field label{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}.field input,.field select,button{height:40px;border:1px solid var(--line);border-radius:9px;background:#111a2c;color:var(--text);padding:0 11px;font:inherit}.field input{width:100px;text-transform:uppercase}button{cursor:pointer;background:#30235a;border-color:#7861b6;font-weight:750}
+main{max-width:1300px;margin:22px auto;padding:0 14px 60px}.intro{color:var(--muted);font-size:12px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:14px}
+.test{background:#111a2c;border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0}
+.test h2{font-size:12px;margin:0 0 3px}.desc{font-size:10px;color:var(--muted);min-height:30px}
+.preview{height:330px;display:grid;place-items:center;position:relative;overflow:hidden;border-radius:9px;background:radial-gradient(ellipse at 50% 45%,#34466c,#111827 70%);margin:8px 0}
+.pack{width:174px;aspect-ratio:2/3;position:relative;overflow:hidden;border-radius:11px 11px 16px 16px;box-shadow:0 18px 35px #000b;background:#15120e}
+.back{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.symbol{position:absolute;z-index:2;left:50%;top:50%;width:var(--w,24%);height:var(--h,18%);object-fit:contain;transform:translate(-50%,-50%);filter:var(--filter,drop-shadow(0 1px 3px #000b));opacity:0;transition:opacity .15s}
+.symbol.loaded{opacity:1}
+.variant-badge .symbol{background:#f5f0dc;border-radius:50%;padding:5px;box-shadow:0 3px 12px #000b}
+.variant-ring .symbol{outline:2px solid #d9bd73;outline-offset:5px;border-radius:50%}
+.variant-glow .symbol{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px #e5c46a)}
+.variant-light .symbol{filter:brightness(0) invert(1) drop-shadow(0 1px 2px #000)}
+.variant-muted .symbol{filter:grayscale(1);opacity:.75}
+.variant-tint .symbol{filter:sepia(1) saturate(2) hue-rotate(350deg) drop-shadow(0 1px 3px #000)}
+.variant-shadow .symbol{filter:drop-shadow(0 3px 1px #000) drop-shadow(0 0 7px #000)}
+.variant-plate .symbol{background:#101827bb;border:1px solid #d8c17d;border-radius:9px;padding:7px}
+.variant-big .symbol{width:31%;height:23%}
+.variant-small .symbol{width:18%;height:14%}
+.state{font-size:10px;color:var(--muted);min-height:17px;overflow-wrap:anywhere}.state.ok{color:#65d6a4}.state.bad{color:#ff9b9b}
+@media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.test{padding:8px}.preview{height:260px}.pack{width:145px}.desc{min-height:44px}}
+</style></head><body>
+<header><div class="head"><div><h1>MTG pack visual tests</h1><p>Compare ten set-symbol treatments on the same Magic card back</p></div><div class="controls"><div class="field"><label for="setCode">SET CODE</label><input id="setCode" value="MH3" maxlength="8"></div><div class="field"><label for="rarity">SYMBOL VERSION</label><select id="rarity"><option value="r">Rare</option><option value="m">Mythic</option><option value="u">Uncommon</option><option value="c">Common</option></select></div><button id="reload">Reload tests</button></div></div></header>
+<main><p class="intro">Each tile reports whether its symbol loaded. Change the set code to compare another expansion. The card-back image is shared so the differences are limited to the symbol's placement, scale, and treatment.</p><div class="grid" id="grid"></div></main>
+<script>
+const back='https://upload.wikimedia.org/wikipedia/en/a/aa/Magic_the_gathering-card_back.jpg';
+const tests=[
+ ['01 · Small / exact center','18% symbol width, centered at 50%.','small'],
+ ['02 · Compact center','22% symbol width, centered at 50%.','compact'],
+ ['03 · Medium center','26% symbol width, centered at 50%.','medium'],
+ ['04 · Lower center','22% symbol width, centered slightly below center.','lower'],
+ ['05 · Higher center','22% symbol width, centered slightly above center.','higher'],
+ ['06 · Ivory badge','Small symbol on a subtle ivory circular plate.','badge'],
+ ['07 · Gold ring','Compact symbol with a thin gold ring.','ring'],
+ ['08 · Soft glow','Compact symbol with restrained glow.','glow'],
+ ['09 · White mark','Compact monochrome white symbol.','light'],
+ ['10 · Dark plate','Compact symbol on a small dark plaque.','plate']
+];
+const grid=document.querySelector('#grid');
+function symbolSources(code,rarity){
+ const c=encodeURIComponent(code.toLowerCase()),r=encodeURIComponent(rarity.toLowerCase());
+ return [
+  'https://api.hexproof.io/symbols/set/'+c+'/'+r,
+  'https://cdn.jsdelivr.net/gh/Investigamer/mtg-vectors@main/svg/optimized/set/'+encodeURIComponent(code.toUpperCase())+'/'+r.toUpperCase()+'.svg',
+  'https://raw.githubusercontent.com/Investigamer/mtg-vectors/main/svg/optimized/set/'+encodeURIComponent(code.toUpperCase())+'/'+r.toUpperCase()+'.svg'
+ ];
+}
+function makeCard(test,index,code,rarity){
+ const [title,desc,kind]=test,card=document.createElement('article');card.className='test';
+ const h=document.createElement('h2');h.textContent=title;card.append(h);
+ const d=document.createElement('div');d.className='desc';d.textContent=desc;card.append(d);
+ const preview=document.createElement('div');preview.className='preview';
+ const pack=document.createElement('div');pack.className='pack';
+ const bg=document.createElement('img');bg.className='back';bg.src=back;bg.alt='Magic card back';bg.draggable=false;pack.append(bg);
+ const sym=document.createElement('img');sym.className='symbol';sym.alt=code+' set symbol';sym.draggable=false;
+ if(kind==='small'){sym.style.setProperty('--w','18%');sym.style.setProperty('--h','14%')}
+ if(kind==='compact'){sym.style.setProperty('--w','22%');sym.style.setProperty('--h','17%')}
+ if(kind==='medium'){sym.style.setProperty('--w','26%');sym.style.setProperty('--h','20%')}
+ if(kind==='lower'){sym.style.top='54%';sym.style.setProperty('--w','22%');sym.style.setProperty('--h','17%')}
+ if(kind==='higher'){sym.style.top='46%';sym.style.setProperty('--w','22%');sym.style.setProperty('--h','17%')}
+ if(kind==='badge'){pack.classList.add('variant-badge');sym.style.setProperty('--w','22%');sym.style.setProperty('--h','17%')}
+ if(kind==='ring'){pack.classList.add('variant-ring');sym.style.setProperty('--w','22%');sym.style.setProperty('--h','17%')}
+ if(kind==='glow'){pack.classList.add('variant-glow');sym.style.setProperty('--w','22%');sym.style.setProperty('--h','17%')}
+ if(kind==='light'){pack.classList.add('variant-light');sym.style.setProperty('--w','22%');sym.style.setProperty('--h','17%')}
+ if(kind==='plate'){pack.classList.add('variant-plate');sym.style.setProperty('--w','22%');sym.style.setProperty('--h','17%')}
+ pack.append(sym);preview.append(pack);card.append(preview);
+ const state=document.createElement('div');state.className='state';state.textContent='Loading symbol…';card.append(state);
+ const urls=symbolSources(code,rarity);let attempt=0;
+ const tryNext=()=>{if(attempt>=urls.length){state.className='state bad';state.textContent='Symbol failed on all 3 sources';return}
+  const url=urls[attempt++];sym.onload=()=>{sym.classList.add('loaded');state.className='state ok';state.textContent='Loaded · source '+attempt};
+  sym.onerror=()=>tryNext();sym.src=url;
+ };tryNext();
+ return card;
+}
+function render(){const code=(document.querySelector('#setCode').value||'MH3').trim().toUpperCase();const rarity=document.querySelector('#rarity').value;grid.replaceChildren(...tests.map((t,i)=>makeCard(t,i,code,rarity)));}
+document.querySelector('#reload').addEventListener('click',render);
+document.querySelector('#setCode').addEventListener('keydown',e=>{if(e.key==='Enter')render()});
+document.querySelector('#rarity').addEventListener('change',render);
+render();
+</script></body></html>
