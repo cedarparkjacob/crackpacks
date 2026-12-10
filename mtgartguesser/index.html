@@ -88,9 +88,12 @@ function resetRound(){
  $('nextWrap').classList.remove('show');$('hintText').textContent='';$('artFrame').className='art-frame';
 }
 function statOptions(v){
- const n=Number(v),a=[String(v)];
- [n-2,n-1,n+1,n+2,0,1,2,3,4,5,6,7,8,10].forEach(x=>{if(Number.isFinite(x)&&x>=0&&!a.includes(String(x)))a.push(String(x))});
- return shuffle(a).slice(0,4);
+ const correct=String(v),n=Number(v),decoys=[];
+ [n-2,n-1,n+1,n+2,0,1,2,3,4,5,6,7,8,10].forEach(x=>{
+  const value=String(x);
+  if(Number.isFinite(x)&&x>=0&&value!==correct&&!decoys.includes(value))decoys.push(value);
+ });
+ return shuffle([correct,...shuffle(decoys).slice(0,3)]);
 }
 function colorKey(a){return colorOrder.filter(c=>(a||[]).includes(c)).join('')||'C'}
 function colorOptions(correct){
