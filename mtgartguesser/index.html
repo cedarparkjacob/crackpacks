@@ -24,7 +24,7 @@
 <article class="panel art-panel"><div class="art-frame" id="artFrame"><div class="art-placeholder" id="placeholder">Summoning a creature…</div><img id="artImage" alt="Random Magic creature artwork" hidden></div><div class="art-credit" id="artCredit">Card art and data provided by <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>.</div></article>
 <article class="panel question-panel"><div class="question-kicker" id="questionKicker">CREATURE KNOWLEDGE · 01</div><h2 id="questionTitle">What is its power and toughness?</h2><p class="sub" id="questionSub">Choose the correct power and toughness.</p><div id="answerArea"><div class="art-placeholder">Loading choices…</div></div><div class="feedback" id="feedback" aria-live="polite">Choose an answer to begin.</div><div class="next-wrap" id="nextWrap"><button class="btn primary" id="nextButton">Next creature →</button></div><div class="utility-row"><button class="btn" id="hintButton">Reveal creature name</button><button class="btn" id="skipButton">Skip creature</button></div><div class="hidden-answer" id="hintText"></div></article>
 </section>
-
+<div class="metrics" style="margin-top:16px"><div class="metric"><strong id="score">0</strong><span>SCORE</span></div><div class="metric"><strong id="streak">0</strong><span>STREAK</span></div><div class="metric"><strong id="best">0</strong><span>BEST</span></div></div>
 </main>
 <script>(() => {
 'use strict';
@@ -113,7 +113,6 @@ function finish(correct,detail){
  if(correct){s.score+=10;s.streak++;if(s.streak>s.best)s.best=s.streak}else s.streak=0;
  saveStats();updateStats();
  $('nextWrap').classList.add('show');$('nextButton').textContent='Next creature →';
- $('cardCounter').textContent='Creature '+round;
 }
 function buildPT(){
  const area=$('answerArea');
@@ -182,8 +181,8 @@ async function start(){
 async function next(){
  if(loadingNext)return;loadingNext=true;$('nextButton').disabled=true;$('nextButton').textContent='Loading creature…';
  try{
-  const c=nextCard||(nextPromise?await nextPromise:await loadCard());nextCard=null;
-  if(!c)throw Error('Could not preload the next creature. Please try again.');
+  let c=nextCard||(nextPromise?await nextPromise:null);nextCard=null;
+  if(!c)c=await loadCard();
   $('nextButton').disabled=false;await display(c);prefetch();
  }catch(e){$('nextButton').disabled=false;showError(e)}
  finally{loadingNext=false}
