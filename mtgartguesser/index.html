@@ -21,8 +21,8 @@
 <button class="mode" data-mode="set"><b>Set</b><small>Guess the printing set</small></button>
 </nav>
 <section class="game">
-<article class="panel art-panel"><div class="art-frame" id="artFrame"><div class="art-placeholder" id="placeholder">Summoning a creature…</div><img id="artImage" alt="Random Magic creature artwork" hidden></div><div class="art-credit" id="artCredit">Card art and data provided by <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>.</div></article>
-<article class="panel question-panel"><div class="question-kicker" id="questionKicker">CREATURE KNOWLEDGE · 01</div><h2 id="questionTitle">What is its power and toughness?</h2><p class="sub" id="questionSub">Choose the correct power and toughness.</p><div id="answerArea"><div class="art-placeholder">Loading choices…</div></div><div class="feedback" id="feedback" aria-live="polite">Choose an answer to begin.</div><div class="next-wrap" id="nextWrap"><button class="btn primary" id="nextButton">Next creature →</button></div><div class="utility-row"><button class="btn" id="hintButton">Reveal creature name</button><button class="btn" id="skipButton">Skip creature</button></div><div class="hidden-answer" id="hintText"></div></article>
+<article class="panel art-panel"><div class="art-frame" id="artFrame"><div class="art-placeholder" id="placeholder">Summoning a creature…</div><img id="artImage" alt="Random Magic creature artwork" hidden></div><div class="art-credit" id="artCredit">Card art and data provided by <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>.</div><div class="utility-row" style="margin-top:8px"><button class="btn" id="hintButton">Reveal card name</button></div><div class="hidden-answer" id="hintText"></div></article>
+<article class="panel question-panel"><h2 id="questionTitle">What is its power and toughness?</h2><div id="answerArea"><div class="art-placeholder">Loading choices…</div></div><div class="next-wrap" id="nextWrap"><button class="btn primary" id="nextButton">Next creature →</button></div><div class="utility-row"><button class="btn" id="skipButton">Skip creature</button></div></article>
 </section>
 <div class="metrics" style="margin-top:16px"><div class="metric"><strong id="score">0</strong><span>SCORE</span></div><div class="metric"><strong id="streak">0</strong><span>STREAK</span></div><div class="metric"><strong id="best">0</strong><span>BEST</span></div></div>
 </main>
@@ -71,20 +71,15 @@ function preload(url){return new Promise((resolve,reject)=>{const im=new Image()
 async function loadCard(){const c=await randomCreature();await preload(art(c));return c}
 function showError(e){
  $('placeholder').hidden=false;$('placeholder').textContent=e?.message||'Could not load a creature.';
- $('artImage').hidden=true;$('feedback').textContent='Check your connection and try again.';
+ $('artImage').hidden=true;
  $('nextWrap').classList.add('show');$('nextButton').textContent='Retry loading';
 }
 function setQuestion(){
- const q={
-  pt:['CREATURE KNOWLEDGE','What is its power and toughness?','Choose each stat separately.'],
-  cmc:['MANA VALUE','What is its mana value?','Choose the converted mana cost (mana value).'],
-  colors:['COLOR IDENTITY','What is its color identity?','Choose the complete color identity.'],
-  set:['SET KNOWLEDGE','Which set is this printing from?','Choose the set shown on this card.']
- }[mode];
- $('questionKicker').textContent=q[0];$('questionTitle').textContent=q[1];$('questionSub').textContent=q[2];
+ const q={pt:'What is its power and toughness?',cmc:'What is its mana value?',colors:'What is its color identity?',set:'Which set is this printing from?'}[mode];
+ $('questionTitle').textContent=q;
 }
 function resetRound(){
- locked=false;pt={power:null,toughness:null};$('feedback').className='feedback';$('feedback').textContent='Choose an answer to begin.';
+ locked=false;pt={power:null,toughness:null};
  $('nextWrap').classList.remove('show');$('hintText').textContent='';$('artFrame').className='art-frame';
 }
 function statOptions(v){
@@ -110,8 +105,6 @@ function finish(correct,detail){
  locked=true;$('answerArea').querySelectorAll('button').forEach(b=>b.disabled=true);
  $('artFrame').classList.remove('correct','incorrect');
  if(mode!=='pt')$('artFrame').classList.add(correct?'correct':'incorrect');
- $('feedback').className='feedback '+(correct?'good':'bad');
- $('feedback').textContent=(correct?'✓ Correct! ':'✕ Not quite. ')+detail;
  const s=statsByMode[mode];
  if(correct){s.score+=10;s.streak++;if(s.streak>s.best)s.best=s.streak}else s.streak=0;
  saveStats();updateStats();
@@ -126,15 +119,13 @@ function buildPT(){
    if(pt[part]!==null||locked)return;
    pt[part]=String(v);
    target.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x===b)x.classList.add('selected')});
-   $('feedback').className='feedback';
-   $('feedback').textContent=(part==='power'?'Power':'Toughness')+' selected. Choose the other stat to reveal the result.';
    if(pt.power!==null&&pt.toughness!==null){
     const powerCorrect=pt.power===String(card.power),toughCorrect=pt.toughness===String(card.toughness);
     [['power',powerCorrect],['toughness',toughCorrect]].forEach(([p,ok])=>{
      const half=$(p==='power'?'powerHalf':'toughHalf');
      half.classList.add(ok?'correct':'incorrect');
      const answers=$(p==='power'?'powerAnswers':'toughAnswers');
-     answers.querySelectorAll('button').forEach(x=>{if(x.classList.contains('selected'))x.classList.remove('selected'),x.classList.add(ok?'good':'bad')});
+     answers.querySelectorAll('button').forEach(x=>{if(x.dataset.answer===String(p==='power'?card.power:card.toughness))x.classList.add('good');if(x.classList.contains('selected')&&!ok)x.classList.add('bad');x.classList.remove('selected')});
      $('artFrame').classList.add(p==='power'?(ok?'pt-power-correct':'pt-power-incorrect'):(ok?'pt-tough-correct':'pt-tough-incorrect'));
     });
     const all=powerCorrect&&toughCorrect;
@@ -163,7 +154,7 @@ async function buildAnswers(){
  opts.forEach(o=>grid.append(button(o.label,o.value,(v,b)=>{
   if(locked)return;b.classList.add(v===correct?'good':'bad');
   grid.querySelectorAll('button').forEach(x=>x.disabled=true);
-  if(v!==correct)grid.querySelectorAll('button').forEach(x=>{if(x.dataset.answer===correct)x.classList.add('good')});
+  grid.querySelectorAll('button').forEach(x=>{if(x.dataset.answer===String(correct))x.classList.add('good')});
   const answer=mode==='cmc'?'Mana value: '+correct:mode==='colors'?'Color identity: '+(correct==='C'?'Colorless':correct.split('').map(c=>colorNames[c]).join(' / ')):'Set: '+(card.set_name||card.set.toUpperCase());
   finish(v===correct,'Creature: '+card.name+'. '+answer+'.');
  },o.prefix?'<span class="choice-symbol">'+esc(o.prefix)+'</span>':'')));
@@ -174,7 +165,7 @@ async function display(c){
  const img=$('artImage');img.hidden=false;img.style.opacity='0';
  img.onload=()=>img.style.opacity='1';img.onerror=()=>showError(new Error('Artwork image could not be displayed.'));
  img.src=art(c);
- $('artCredit').innerHTML='Art by '+esc(c.artist||'Unknown artist')+' · <a href="'+esc(c.scryfall_uri)+'" target="_blank" rel="noopener">View card on Scryfall</a>';
+ $('artCredit').innerHTML='Art by '+esc(c.artist||'Unknown artist')+' · <a href="'+esc(c.scryfall_uri)+'" target="_blank" rel="noopener">View card on Scryfall</a>'; $('hintText').textContent='';
  setQuestion();await buildAnswers();
 }
 async function prefetch(){
@@ -204,7 +195,7 @@ function setMode(m){
 document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 $('nextButton').addEventListener('click',next);
 $('skipButton').addEventListener('click',()=>{if(!card||loadingNext)return;next()});
-$('hintButton').textContent='Reveal creature name';
+
 $('hintButton').addEventListener('click',revealCreature);
 updateStats();setQuestion();start();
 })();</script><script src="/version.js"></script></body></html>
