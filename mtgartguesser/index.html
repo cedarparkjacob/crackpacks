@@ -99,7 +99,7 @@ function button(label,value,handler,htmlPrefix=''){
  const b=document.createElement('button');b.type='button';b.className='answer';b.dataset.answer=String(value);
  b.innerHTML=htmlPrefix+esc(label);b.addEventListener('click',()=>handler(value,b));return b;
 }
-function revealCreature(){if(card)$('hintText').textContent='Creature: '+card.name;}
+function revealCreature(){if(card)$('hintText').textContent=card.name;}
 function finish(correct,detail){
  if(locked)return;
  locked=true;$('answerArea').querySelectorAll('button').forEach(b=>b.disabled=true);
