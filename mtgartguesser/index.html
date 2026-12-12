@@ -147,7 +147,7 @@ async function buildAnswers(){
   try{await getSets()}catch(e){sets=[]}
   correct=card.set;
   const other=shuffle(sets.filter(s=>s.code!==correct&&s.set_type!=='memorabilia')).slice(0,3);
-  opts=[{value:correct,label:(card.set_name||correct.toUpperCase())+' · '+correct.toUpperCase()},...other.map(s=>({value:s.code,label:s.name+' · '+s.code.toUpperCase()}))];
+  opts=[{value:correct,label:card.set_name||correct},...other.map(s=>({value:s.code,label:s.name}))];
   opts=shuffle(opts);
  }
  const grid=document.createElement('div');grid.className='answers';
