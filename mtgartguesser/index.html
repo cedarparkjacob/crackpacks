@@ -11,6 +11,10 @@
 .art-frame.pt-power-correct{filter:drop-shadow(-7px 0 10px #65d6a4aa)}.art-frame.pt-power-incorrect{filter:drop-shadow(-7px 0 10px #ff777faa)}.art-frame.pt-tough-correct{filter:drop-shadow(7px 0 10px #65d6a4aa)}.art-frame.pt-tough-incorrect{filter:drop-shadow(7px 0 10px #ff777faa)}.art-frame.pt-power-correct.pt-tough-correct{filter:drop-shadow(-7px 0 10px #65d6a4aa) drop-shadow(7px 0 10px #65d6a4aa)}.art-frame.pt-power-correct.pt-tough-incorrect{filter:drop-shadow(-7px 0 10px #65d6a4aa) drop-shadow(7px 0 10px #ff777faa)}.art-frame.pt-power-incorrect.pt-tough-correct{filter:drop-shadow(-7px 0 10px #ff777faa) drop-shadow(7px 0 10px #65d6a4aa)}.art-frame.pt-power-incorrect.pt-tough-incorrect{filter:drop-shadow(-7px 0 10px #ff777faa) drop-shadow(7px 0 10px #ff777faa)}.answer.selected{border-color:var(--purple);background:#8b5cf626}.choice-symbol{display:block;font-size:13px;color:#d6d1ff;margin-bottom:4px}
 
 
+
+/* Let the artwork determine the frame height; keep the frame from stretching to fill spare panel space. */
+.art-frame{flex:none}
+.art-frame img{height:auto}
 </style></head>
 <body>
 
