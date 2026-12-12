@@ -56,12 +56,14 @@ async function getSets(){
  return setsPromise;
 }
 async function randomCreature(){
- const q='type:creature game:paper -is:token';
- for(let i=0;i<8;i++){
+ const allSets=await getSets();
+ const excludedSetCodes=new Set(allSets.filter(s=>['duel_deck','alchemy'].includes(s.set_type)).map(s=>s.code));
+ const q='type:creature game:paper -is:token -is:rebalanced';
+ for(let i=0;i<40;i++){
   const r=await fetch(API+'/cards/random?q='+encodeURIComponent(q),{headers:{Accept:'application/json'}});
   if(!r.ok)throw Error('Card service returned '+r.status+'. Please try again shortly.');
   const c=await r.json();
-  if(c.id&&!seen.has(c.id)&&art(c)&&c.power!=null&&c.toughness!=null&&c.cmc!=null){
+  if(c.id&&!excludedSetCodes.has(c.set)&&!c.digital&&!seen.has(c.id)&&art(c)&&c.power!=null&&c.toughness!=null&&c.cmc!=null){
    seen.add(c.id);if(seen.size>40)seen.delete(seen.values().next().value);return c;
   }
  }
@@ -147,7 +149,7 @@ async function buildAnswers(){
  if(mode==='set'){
   try{await getSets()}catch(e){sets=[]}
   correct=card.set;
-  const other=shuffle(sets.filter(s=>s.code!==correct&&s.set_type!=='memorabilia')).slice(0,3);
+  const other=shuffle(sets.filter(s=>s.code!==correct&&!['memorabilia','duel_deck','alchemy'].includes(s.set_type))).slice(0,3);
   opts=[{value:correct,label:card.set_name||correct},...other.map(s=>({value:s.code,label:s.name}))];
   opts=shuffle(opts);
  }
