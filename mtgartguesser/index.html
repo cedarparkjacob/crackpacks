@@ -80,7 +80,7 @@ function setQuestion(){
 }
 function resetRound(){
  locked=false;pt={power:null,toughness:null};
- $('nextWrap').classList.remove('show');$('hintText').textContent='';$('artFrame').className='art-frame';
+ $('nextWrap').classList.remove('show');$('hintText').textContent='';$('hintButton').hidden=false;$('artFrame').className='art-frame';
 }
 function statOptions(v){
  const correct=String(v),n=Number(v),decoys=[];
@@ -99,9 +99,10 @@ function button(label,value,handler,htmlPrefix=''){
  const b=document.createElement('button');b.type='button';b.className='answer';b.dataset.answer=String(value);
  b.innerHTML=htmlPrefix+esc(label);b.addEventListener('click',()=>handler(value,b));return b;
 }
-function revealCreature(){if(card)$('hintText').textContent=card.name;}
+function revealCreature(){if(card){$('hintText').textContent=card.name;$('hintButton').hidden=true;}}
 function finish(correct,detail){
  if(locked)return;
+ $('hintText').textContent=card?card.name:'';$('hintButton').hidden=true;
  locked=true;$('answerArea').querySelectorAll('button').forEach(b=>b.disabled=true);
  $('artFrame').classList.remove('correct','incorrect');
  if(mode!=='pt')$('artFrame').classList.add(correct?'correct':'incorrect');
