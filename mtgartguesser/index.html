@@ -9,6 +9,11 @@
 @media(max-width:760px){.hero{align-items:start;flex-direction:column}.game{grid-template-columns:1fr}.art-frame{min-height:260px}.art-frame img{min-height:260px;max-height:390px}.modes{grid-template-columns:repeat(4,minmax(0,1fr))}.metrics{width:100%}.metric{flex:1}}@media(max-width:420px){.modes{gap:5px}.mode{padding:8px 4px;text-align:center;min-width:0}.mode b{font-size:10px;line-height:1.15}.mode small{display:none}main{width:calc(100% - 20px)}.panel{padding:13px}.art-frame,.art-frame img{min-height:220px}.answers{gap:7px}.answer{padding:9px 6px;font-size:12px}.pt-half{padding:8px}.pt-half .answer{font-size:11px}}
 
 .art-frame.pt-power-correct{filter:drop-shadow(-7px 0 10px #65d6a4aa)}.art-frame.pt-power-incorrect{filter:drop-shadow(-7px 0 10px #ff777faa)}.art-frame.pt-tough-correct{filter:drop-shadow(7px 0 10px #65d6a4aa)}.art-frame.pt-tough-incorrect{filter:drop-shadow(7px 0 10px #ff777faa)}.art-frame.pt-power-correct.pt-tough-correct{filter:drop-shadow(-7px 0 10px #65d6a4aa) drop-shadow(7px 0 10px #65d6a4aa)}.art-frame.pt-power-correct.pt-tough-incorrect{filter:drop-shadow(-7px 0 10px #65d6a4aa) drop-shadow(7px 0 10px #ff777faa)}.art-frame.pt-power-incorrect.pt-tough-correct{filter:drop-shadow(-7px 0 10px #ff777faa) drop-shadow(7px 0 10px #65d6a4aa)}.art-frame.pt-power-incorrect.pt-tough-incorrect{filter:drop-shadow(-7px 0 10px #ff777faa) drop-shadow(7px 0 10px #ff777faa)}.answer.selected{border-color:var(--purple);background:#8b5cf626}.choice-symbol{display:block;font-size:13px;color:#d6d1ff;margin-bottom:4px}
+
+/* Constrain the artwork area, not the artwork's original sizing rules. */
+.art-frame{height:490px;flex:none}
+@media(max-width:760px){.art-frame{height:390px}}
+@media(max-width:420px){.art-frame{height:220px}}
 </style></head>
 <body>
 
