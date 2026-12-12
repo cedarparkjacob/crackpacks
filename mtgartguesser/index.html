@@ -58,7 +58,7 @@ async function getSets(){
 async function randomCreature(){
  const allSets=await getSets();
  const excludedSetCodes=new Set(allSets.filter(s=>['duel_deck','alchemy'].includes(s.set_type)).map(s=>s.code));
- const q='type:creature game:paper -is:token -is:rebalanced';
+ const q='type:creature game:paper -is:rebalanced';
  for(let i=0;i<40;i++){
   const r=await fetch(API+'/cards/random?q='+encodeURIComponent(q),{headers:{Accept:'application/json'}});
   if(!r.ok)throw Error('Card service returned '+r.status+'. Please try again shortly.');
@@ -92,6 +92,7 @@ function statOptions(v){
  });
  return shuffle([correct,...shuffle(decoys).slice(0,3)]);
 }
+function cleanSetName(name){return String(name||'').replace(/\\b(promos?|tokens?)\\b/gi,'').replace(/\\s*[·|–—-]\\s*/g,' ').replace(/\\s+/g,' ').trim()||'Other'}
 function colorKey(a){return colorOrder.filter(c=>(a||[]).includes(c)).join('')||'C'}
 function colorOptions(correct){
  const all=['C','W','U','B','R','G','WU','WB','WR','WG','UB','UR','UG','BR','BG','RG','WUB','WUR','WUG','WBR','WBG','WRG','UBR','UBG','URG','BRG','WUBR','WUBG','WURG','WBRG','UBRG','WUBRG'];
@@ -150,7 +151,7 @@ async function buildAnswers(){
   try{await getSets()}catch(e){sets=[]}
   correct=card.set;
   const other=shuffle(sets.filter(s=>s.code!==correct&&!['memorabilia','duel_deck','alchemy'].includes(s.set_type))).slice(0,3);
-  opts=[{value:correct,label:card.set_name||correct},...other.map(s=>({value:s.code,label:s.name}))];
+  opts=[{value:correct,label:cleanSetName(card.set_name||correct)},...other.map(s=>({value:s.code,label:cleanSetName(s.name)}))];
   opts=shuffle(opts);
  }
  const grid=document.createElement('div');grid.className='answers';
