@@ -63,17 +63,13 @@ async function getSets(){
 }
 async function randomCreature(){
  const allSets=await getSets();
- const excludedSetCodes=new Set(allSets.filter(s=>['duel_deck','alchemy'].includes(s.set_type)).map(s=>s.code));
- const q='type:creature game:paper -is:rebalanced -is:promo -is:token';
- for(let i=0;i<40;i++){
-  const r=await fetch(API+'/cards/random?q='+encodeURIComponent(q),{headers:{Accept:'application/json'}});
-  if(!r.ok)throw Error('Card service returned '+r.status+'. Please try again shortly.');
-  const c=await r.json();
-  if(c.id&&!excludedSetCodes.has(c.set)&&!c.digital&&!c.promo&&!(c.promo_types||[]).length&&c.layout!=='token'&&!seen.has(c.id)&&art(c)&&c.power!=null&&c.toughness!=null&&c.cmc!=null){
-   seen.add(c.id);if(seen.size>40)seen.delete(seen.values().next().value);return c;
-  }
- }
- throw Error('Could not find another creature. Try again.');
+ const excludedSetCodes=allSets.filter(s=>['duel_deck','alchemy'].includes(s.set_type)).map(s=>'-set:'+s.code);
+ const q=['type:creature','game:paper','-is:rebalanced','-is:promo','-is:token','pow>=-100','tou>=-100','cmc>=0','has:art_crop',...excludedSetCodes].join(' ');
+ const r=await fetch(API+'/cards/random?q='+encodeURIComponent(q),{headers:{Accept:'application/json'}});
+ if(!r.ok)throw Error('Card service returned '+r.status+'. Please try again shortly.');
+ const c=await r.json();
+ seen.add(c.id);if(seen.size>40)seen.delete(seen.values().next().value);
+ return c;
 }
 function preload(url){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(url);im.onerror=()=>reject(Error('Artwork failed to load'));im.src=url})}
 async function loadCard(){const c=await randomCreature();await preload(art(c));return c}
