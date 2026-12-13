@@ -12,9 +12,9 @@
 
 
 
-/* Let the artwork determine the frame height; keep the frame from stretching to fill spare panel space. */
-.art-frame{flex:none}
-.art-frame img{height:auto}
+/* Keep a consistent artwork box so the answer buttons never shift between image formats. */
+.art-frame{width:100%;aspect-ratio:582 / 467;min-height:0;flex:none;overflow:hidden}
+.art-frame img{display:block;width:100%;height:100%;min-height:0;max-height:none;object-fit:cover}
 </style></head>
 <body>
 
