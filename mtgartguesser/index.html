@@ -69,7 +69,7 @@ async function randomCreature(){
  seen.add(c.id);if(seen.size>40)seen.delete(seen.values().next().value);
  return c;
 }
-function preload(url){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(url);im.onerror=()=>reject(Error('Artwork failed to load'));im.src=url})}
+function preload(url){return new Promise((resolve,reject)=>{const im=new Image();im.fetchPriority='low';im.onload=()=>resolve(url);im.onerror=()=>reject(Error('Artwork failed to load'));im.src=url})}
 async function loadCard(){const c=await randomCreature();preload(art(c)).catch(e=>console.warn('Artwork preload failed',e));return c}
 function showError(e){
  $('placeholder').hidden=false;$('placeholder').textContent=e?.message||'Could not load a creature.';
@@ -166,11 +166,11 @@ async function buildAnswers(){
 }
 async function display(c){
  card=c;round++;resetRound();$('placeholder').hidden=true;
- const img=$('artImage');img.hidden=false;img.style.opacity='0';
+ const img=$('artImage');img.hidden=false;img.style.opacity='0';img.loading='eager';img.fetchPriority='high';img.decoding='async';
  img.onload=()=>img.style.opacity='1';img.onerror=()=>showError(new Error('Artwork image could not be displayed.'));
  img.src=art(c);
  $('artCredit').innerHTML='Art by '+esc(c.artist||'Unknown artist')+' · <a href="'+esc(c.scryfall_uri)+'" target="_blank" rel="noopener">View card on Scryfall</a>'; $('hintText').textContent='';
- setQuestion();await buildAnswers();
+ setQuestion();buildAnswers().catch(e=>console.warn('Answer choices failed to build',e));
 }
 async function prefetch(){
  if(nextCard)return nextCard;
@@ -178,7 +178,7 @@ async function prefetch(){
  return nextPromise;
 }
 async function start(){
- try{$('placeholder').hidden=false;$('placeholder').textContent='Summoning a creature…';const c=await loadCard();await display(c);prefetch()}
+ try{$('placeholder').hidden=false;$('placeholder').textContent='Summoning a creature…';const c=await randomCreature();await display(c);prefetch()}
  catch(e){showError(e)}
 }
 async function next(){
