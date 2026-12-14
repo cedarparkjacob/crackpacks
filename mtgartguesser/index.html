@@ -69,8 +69,6 @@ async function randomCreature(){
  seen.add(c.id);if(seen.size>40)seen.delete(seen.values().next().value);
  return c;
 }
-const POOL_KEY='crackpacks.artguesser.pool.v1';
-let poolWarmupStarted=false;
 async function loadArtwork(c,priority='low'){
  const url=art(c);
  if(!url)throw Error('Artwork is unavailable for this creature.');
@@ -83,40 +81,9 @@ async function loadCard(priority='low'){
  const c=await randomCreature();
  return {card:c,image:await loadArtwork(c,priority)};
 }
-function readCardPool(){
- try{
-  const pool=JSON.parse(localStorage.getItem(POOL_KEY)||'null');
-  return Array.isArray(pool)&&pool.length>=500?pool:null;
- }catch(e){return null}
-}
-function compactPoolCard(c){
- const f=c.card_faces?.[0]||c;
- const image=f.image_uris?.art_crop||c.image_uris?.art_crop||f.image_uris?.large||c.image_uris?.large;
- if(!image||!c.id||!c.name)return null;
- return {id:c.id,name:c.name,artist:c.artist||f.artist||'',scryfall_uri:c.scryfall_uri||'',power:c.power,toughness:c.toughness,cmc:c.cmc,color_identity:c.color_identity||[],set:c.set,set_name:c.set_name,image_uris:{art_crop:image}};
-}
 async function loadPoolCard(pool){
  const c=pool[Math.floor(Math.random()*pool.length)];
  return {card:c,image:await loadArtwork(c,'high')};
-}
-async function fetchPoolPage(page){
- const q='type:creature game:paper -is:rebalanced -is:promo -is:token -st:duel_deck pow>=-100 tou>=-100 cmc>=0 has:art_crop';
- const url=API+'/cards/search?q='+encodeURIComponent(q)+'&unique=prints&order=name&page='+page;
- const r=await fetch(url,{headers:{Accept:'application/json'}});
- if(!r.ok)throw Error('Card sample request returned '+r.status);
- return r.json();
-}
-async function warmCardPool(){
- if(poolWarmupStarted||readCardPool())return;
- poolWarmupStarted=true;
- try{
-  const first=await fetchPoolPage(1),pageCount=Math.ceil((first.total_cards||0)/175);
-  if(pageCount<4)throw Error('Not enough card pages to build the local sample.');
-  const pages=shuffle(Array.from({length:pageCount-1},(_,i)=>i+2)).slice(0,3);
-  const samplePages=await Promise.all(pages.map(fetchPoolPage));
-  const pool=shuffle(samplePages.flatMap(p=>p.data||[]).map(compactPoolCard).filter(Boolean)).slice(0,500);
-  if(pool.length===500)localStorage.setItem(POOL_KEY,JSON.stringify(pool));
- }catch(e){console.warn('Local first-card sample could not be prepared:',e);poolWarmupStarted=false}
 }
 function fillCardQueue(){
  while(cardQueue.length<3){
@@ -233,14 +200,23 @@ async function display(item){
 async function start(){
  try{
   $('placeholder').hidden=false;$('placeholder').textContent='Summoning a creature…';
-  const pool=readCardPool();
+  const poolPromise=fetch('/mtgartguesser/card-pool.json',{cache:'force-cache',headers:{Accept:'application/json'}}).then(r=>{
+   if(!r.ok)throw Error('Static card pool returned '+r.status);
+   return r.json();
+  }).then(pool=>{
+   if(!Array.isArray(pool)||pool.length!==500)throw Error('Static card pool is invalid.');
+   return pool;
+  });
   fillCardQueue();
-  if(pool){
-   try{const item=await loadPoolCard(pool);await display(item);fillCardQueue();return}
-   catch(e){console.warn('Cached first-card sample failed; using Scryfall directly:',e)}
+  try{
+   const pool=await poolPromise;
+   const item=await loadPoolCard(pool);
+   await display(item);
+   fillCardQueue();
+  }catch(poolError){
+   console.warn('Static first-card pool unavailable; using Scryfall directly:',poolError);
+   const item=await takeQueuedCard();await display(item);fillCardQueue();
   }
-  const item=await takeQueuedCard();await display(item);fillCardQueue();
-  Promise.allSettled(cardQueue).then(()=>warmCardPool());
  }catch(e){showError(e)}
 }
 async function next(){
