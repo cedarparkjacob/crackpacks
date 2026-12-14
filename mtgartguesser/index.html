@@ -118,7 +118,7 @@ function statOptions(v){
  });
  return shuffle([correct,...shuffle(decoys).slice(0,3)]);
 }
-function cleanSetName(name){return String(name||'').replace(/\\b(promos?|tokens?)\\b/gi,'').replace(/\\s*[·|–—-]\\s*/g,' ').replace(/\\s+/g,' ').trim()||'Other'}
+function cleanSetName(name){return String(name||'').replace(/\b(commander|promos?|tokens?)\b/gi,'').replace(/\s*[·|–—-]\s*/g,' ').replace(/\s+/g,' ').trim()||'Other'}
 function colorKey(a){return colorOrder.filter(c=>(a||[]).includes(c)).join('')||'C'}
 function colorOptions(correct){
  const all=['C','W','U','B','R','G','WU','WB','WR','WG','UB','UR','UG','BR','BG','RG','WUB','WUR','WUG','WBR','WBG','WRG','UBR','UBG','URG','BRG','WUBR','WUBG','WURG','WBRG','UBRG','WUBRG'];
@@ -176,7 +176,7 @@ async function buildAnswers(){
  if(mode==='set'){
   try{await getSets()}catch(e){sets=[]}
   correct=card.set;
-  const other=shuffle(sets.filter(s=>s.code!==correct&&s.code!=='unk'&&s.name!=='Unknown Event'&&!['memorabilia','duel_deck','alchemy','promo','token'].includes(s.set_type))).slice(0,3);
+  const other=shuffle(sets.filter(s=>s.code!==correct&&s.code!=='unk'&&s.name!=='Unknown Event'&&s.name.toLowerCase()!=='hachette uk'&&!['memorabilia','duel_deck','alchemy','promo','token'].includes(s.set_type))).slice(0,3);
   opts=[{value:correct,label:cleanSetName(card.set_name||correct)},...other.map(s=>({value:s.code,label:cleanSetName(s.name)}))];
   opts=shuffle(opts);
  }
