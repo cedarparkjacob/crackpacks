@@ -362,23 +362,6 @@
     }
   },
   {
-    "id": "0e7fbd54-e582-4730-bb0a-5e521fe2f232",
-    "name": "Old Way Phyrexian",
-    "artist": "",
-    "scryfall_uri": "https://scryfall.com/card/unk/20230221/old-way-phyrexian?utm_source=api",
-    "power": "2",
-    "toughness": "2",
-    "cmc": 3,
-    "color_identity": [
-      "B"
-    ],
-    "set": "unk",
-    "set_name": "Unknown Event",
-    "image_uris": {
-      "art_crop": "https://cards.scryfall.io/art_crop/front/0/e/0e7fbd54-e582-4730-bb0a-5e521fe2f232.jpg?1783917765"
-    }
-  },
-  {
     "id": "a6f97236-1497-4811-8189-0545707451da",
     "name": "Urborg Lhurgoyf",
     "artist": "Andrey Kuzinskiy",
@@ -2399,27 +2382,6 @@
     "set_name": "Fifth Edition",
     "image_uris": {
       "art_crop": "https://cards.scryfall.io/art_crop/front/d/2/d217942b-1253-4d4b-b0d2-09fc4e15cc62.jpg?1783946917"
-    }
-  },
-  {
-    "id": "7e6e84d8-f40d-4e58-b795-818a69121d01",
-    "name": "Polis the Planeshifter",
-    "artist": "",
-    "scryfall_uri": "https://scryfall.com/card/unk/20230528/polis-the-planeshifter?utm_source=api",
-    "power": "3",
-    "toughness": "3",
-    "cmc": 3,
-    "color_identity": [
-      "B",
-      "G",
-      "R",
-      "U",
-      "W"
-    ],
-    "set": "unk",
-    "set_name": "Unknown Event",
-    "image_uris": {
-      "art_crop": "https://cards.scryfall.io/art_crop/front/7/e/7e6e84d8-f40d-4e58-b795-818a69121d01.jpg?1795307732"
     }
   },
   {
@@ -4912,23 +4874,6 @@
     }
   },
   {
-    "id": "9605eb82-0d74-4bc9-926d-00cbb5cce760",
-    "name": "Phyrexian Adapter",
-    "artist": "",
-    "scryfall_uri": "https://scryfall.com/card/unk/20230509/phyrexian-adapter?utm_source=api",
-    "power": "1",
-    "toughness": "3",
-    "cmc": 2,
-    "color_identity": [
-      "U"
-    ],
-    "set": "unk",
-    "set_name": "Unknown Event",
-    "image_uris": {
-      "art_crop": "https://cards.scryfall.io/art_crop/front/9/6/9605eb82-0d74-4bc9-926d-00cbb5cce760.jpg?1783916611"
-    }
-  },
-  {
     "id": "c9fd4054-42fc-4f95-a6f7-369a5da43dd5",
     "name": "Priest of Yawgmoth",
     "artist": "Mark Tedin",
@@ -6240,27 +6185,6 @@
     }
   },
   {
-    "id": "2a1f08aa-05a3-4051-b19f-141b49e422a1",
-    "name": "The Snapstone Wielder",
-    "artist": "",
-    "scryfall_uri": "https://scryfall.com/card/unk/20250916/the-snapstone-wielder?utm_source=api",
-    "power": "5",
-    "toughness": "5",
-    "cmc": 5,
-    "color_identity": [
-      "B",
-      "G",
-      "R",
-      "U",
-      "W"
-    ],
-    "set": "unk",
-    "set_name": "Unknown Event",
-    "image_uris": {
-      "art_crop": "https://cards.scryfall.io/art_crop/front/2/a/2a1f08aa-05a3-4051-b19f-141b49e422a1.jpg?1783905256"
-    }
-  },
-  {
     "id": "89a60271-edfc-4bb1-83d5-4d6fa0403b19",
     "name": "Gaea's Herald",
     "artist": "Jim Murray",
@@ -6845,23 +6769,6 @@
     "set_name": "Magic 2012",
     "image_uris": {
       "art_crop": "https://cards.scryfall.io/art_crop/front/a/2/a2cd015c-0569-4e7f-9daf-b39e67fc7096.jpg?1783941092"
-    }
-  },
-  {
-    "id": "fe8fdd04-692f-4fa8-87e0-e746c4e006da",
-    "name": "Nim Mongoose",
-    "artist": "",
-    "scryfall_uri": "https://scryfall.com/card/unk/20230220/nim-mongoose?utm_source=api",
-    "power": "2",
-    "toughness": "1",
-    "cmc": 1,
-    "color_identity": [
-      "B"
-    ],
-    "set": "unk",
-    "set_name": "Unknown Event",
-    "image_uris": {
-      "art_crop": "https://cards.scryfall.io/art_crop/front/f/e/fe8fdd04-692f-4fa8-87e0-e746c4e006da.jpg?1783917769"
     }
   },
   {
@@ -7681,24 +7588,6 @@
     "set_name": "Aetherdrift",
     "image_uris": {
       "art_crop": "https://cards.scryfall.io/art_crop/front/b/e/be626e2f-1075-4497-bd5b-bd805777afd3.jpg?1783907885"
-    }
-  },
-  {
-    "id": "023f1b43-e5e1-4312-9e33-b459c40543e8",
-    "name": "Drop Bear",
-    "artist": "",
-    "scryfall_uri": "https://scryfall.com/card/unk/20260517/drop-bear?utm_source=api",
-    "power": "*",
-    "toughness": "*",
-    "cmc": 5,
-    "color_identity": [
-      "G",
-      "R"
-    ],
-    "set": "unk",
-    "set_name": "Unknown Event",
-    "image_uris": {
-      "art_crop": "https://cards.scryfall.io/art_crop/front/0/2/023f1b43-e5e1-4312-9e33-b459c40543e8.jpg?1783903482"
     }
   },
   {
