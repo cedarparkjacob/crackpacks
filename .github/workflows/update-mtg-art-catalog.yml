@@ -1,0 +1,39 @@
+name: Update MTG Art Guesser catalog
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 1 * *"
+  push:
+    paths:
+      - ".github/workflows/update-mtg-art-catalog.yml"
+      - "mtgartguesser-catalog/update_catalog.py"
+
+permissions:
+  contents: write
+
+jobs:
+  update-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install streaming JSON parser
+        run: python -m pip install ijson
+      - name: Download and filter Scryfall bulk data
+        run: python mtgartguesser-catalog/update_catalog.py
+      - name: Commit updated catalog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mtgartguesser-catalog/catalog.json
+          if git diff --cached --quiet; then
+            echo "Catalog is unchanged."
+          else
+            git commit -m "Update MTG Art Guesser card catalog"
+            git push
+          fi
