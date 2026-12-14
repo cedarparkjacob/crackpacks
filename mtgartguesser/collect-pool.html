@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18"><title>Build MTG Art Guesser Card Pool</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111a2c;--line:#293954;--text:#eef2ff;--muted:#9aa9c1;--purple:#9b7cff;--cyan:#5ee7ed;--green:#65d6a4;--red:#ff777f}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#26365b 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;padding:20px}
+main{width:min(620px,100%);padding:clamp(20px,5vw,36px);border:1px solid var(--line);border-radius:20px;background:#111a2cee;box-shadow:0 20px 70px #0006}
+h1{font-size:clamp(27px,6vw,40px);line-height:1.08;letter-spacing:-.04em;margin:0 0 12px}h1 span{color:var(--purple)}
+p{color:var(--muted)}.status{margin:22px 0 10px;font-weight:750}.bar{height:12px;background:#080e19;border:1px solid var(--line);border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#7c3aed,#0891b2);transition:width .2s}
+.count{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:8px}
+button{width:100%;border:0;border-radius:12px;padding:14px 18px;font:inherit;font-weight:850;color:white;background:linear-gradient(120deg,#7c3aed,#0891b2);cursor:pointer;margin-top:18px}button:disabled{opacity:.5;cursor:wait}button.secondary{background:#ffffff0b;border:1px solid var(--line);color:var(--text);margin-top:9px}
+.note{font-size:12px;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:18px}.error{color:#ffb7bb}.success{color:#a9f4d0}a{color:var(--cyan)}
+</style></head>
+<body><main>
+<div style="color:var(--cyan);font-size:10px;font-weight:900;letter-spacing:.18em;margin-bottom:12px">ONE-TIME SETUP</div>
+<h1>Build the <span>500-card pool</span></h1>
+<p>This collects 500 unique random creature printings from Scryfall using the same eligibility filters as MTG Art Guesser. It saves progress in this browser as it goes, so you can leave and resume later.</p>
+<div class="status" id="status">Ready to collect.</div>
+<div class="bar"><div class="fill" id="fill"></div></div>
+<div class="count"><span id="count">0 / 500 cards</span><span id="attempts">0 requests</span></div>
+<button id="start">Start collecting</button>
+<button id="download" class="secondary" hidden>Download card-pool.json</button>
+<button id="clear" class="secondary">Clear saved progress</button>
+<div class="note">Keep this tab open while collecting. When all 500 cards are ready, download <b>card-pool.json</b> and upload it in this chat. The file will then be committed to the site so visitors won't need to collect anything.</div>
+<div class="note" id="message" aria-live="polite">Scryfall requests are made one at a time to respect its API rate limits.</div>
+</main>
+<script>
+(()=>{'use strict';
+const API='https://api.scryfall.com',KEY='crackpacks.artguesser.pool.collector.v1',TARGET=500;
+const $=id=>document.getElementById(id);
+let cards=[],ids=new Set(),running=false,attempts=0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify({cards,attempts}))}catch(e){$('message').textContent='Browser storage is full. Download the current partial pool before continuing.'}}
+function restore(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&Array.isArray(x.cards)){cards=x.cards.filter(c=>c&&c.id&&c.image_uris?.art_crop);ids=new Set(cards.map(c=>c.id));attempts=Number(x.attempts)||0}}catch(e){}}
+function update(){const n=Math.min(cards.length,TARGET);$('count').textContent=n+' / '+TARGET+' cards';$('attempts').textContent=attempts+' requests';$('fill').style.width=(n/TARGET*100)+'%';$('download').hidden=n===0;$('download').disabled=n!==TARGET;$('start').disabled=running||n===TARGET;$('start').textContent=n===TARGET?'Collection complete':'Resume collection';if(n===TARGET){$('status').textContent='All 500 cards collected.';$('status').className='status success'}else if(running){$('status').textContent='Collecting cards… '+n+' of '+TARGET;$('status').className='status'}else{$('status').textContent=n?'Saved progress: '+n+' cards ready.':'Ready to collect.';$('status').className='status'}}
+function compact(c){const f=c.card_faces?.[0]||c;const image=f.image_uris?.art_crop||c.image_uris?.art_crop||f.image_uris?.large||c.image_uris?.large;if(!image||!c.id||!c.name)return null;return{id:c.id,name:c.name,artist:c.artist||f.artist||'',scryfall_uri:c.scryfall_uri||'',power:c.power??null,toughness:c.toughness??null,cmc:c.cmc??0,color_identity:c.color_identity||[],set:c.set||'',set_name:c.set_name||'',image_uris:{art_crop:image}}}
+const query='type:creature game:paper -is:rebalanced -is:promo -is:token -st:duel_deck pow>=-100 tou>=-100 cmc>=0 has:art_crop';
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function collect(){if(running||cards.length>=TARGET)return;running=true;update();$('message').textContent='Connecting to Scryfall…';try{while(cards.length<TARGET){attempts++;const url=API+'/cards/random?q='+encodeURIComponent(query);const r=await fetch(url,{headers:{Accept:'application/json'}});if(!r.ok){if(r.status===429){$('message').textContent='Scryfall rate limit reached. Waiting before retrying…';await wait(2000);continue}throw Error('Scryfall returned HTTP '+r.status)}const raw=await r.json(),c=compact(raw);if(c&&!ids.has(c.id)){ids.add(c.id);cards.push(c);save()}update();if(cards.length%10===0||cards.length===TARGET)$('message').textContent='Collected '+cards.length+' unique cards. Progress is saved automatically.';await wait(100)}$('message').textContent='Complete. Download card-pool.json and send it back in this chat.';$('message').className='note success'}catch(e){$('message').textContent=(e.message||'Collection failed')+'. Your progress is saved; press Resume collection to continue.';$('message').className='note error'}finally{running=false;update()}}
+function download(){if(cards.length!==TARGET)return;const blob=new Blob([JSON.stringify(cards,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='card-pool.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('start').addEventListener('click',collect);$('download').addEventListener('click',download);$('clear').addEventListener('click',()=>{if(running)return;if(!confirm('Clear all collected cards and start over?'))return;cards=[];ids.clear();attempts=0;localStorage.removeItem(KEY);$('message').textContent='Saved progress cleared.';update()});
+restore();update();
+})();
+</script></body></html>
