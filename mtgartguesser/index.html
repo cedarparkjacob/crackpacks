@@ -37,7 +37,7 @@
 const $ = id => document.getElementById(id), API = 'https://api.scryfall.com';
 const colorOrder = ['W','U','B','R','G'], colorNames = {W:'White',U:'Blue',B:'Black',R:'Red',G:'Green'};
 const modeNames = {pt:'Power / Toughness',cmc:'Mana Value',colors:'Color Identity',set:'Set'};
-let mode='pt', card=null, cardQueue=[], poolCards=[], round=0, seen=new Set(), sets=[], setsPromise=null;
+let mode='pt', card=null, cardQueue=[], round=0, seen=new Set(), sets=[], setsPromise=null;
 let pt={power:null,toughness:null}, locked=false, loadingNext=false;
 const freshStats = () => ({score:0,streak:0,best:0});
 let statsByMode = {pt:freshStats(),cmc:freshStats(),colors:freshStats(),set:freshStats()};
@@ -81,14 +81,14 @@ async function loadCard(priority='low'){
  const c=await randomCreature();
  return {card:c,image:await loadArtwork(c,priority)};
 }
-async function loadPoolCard(pool,priority='low'){
+async function loadPoolCard(pool){
  const c=pool[Math.floor(Math.random()*pool.length)];
- return {card:c,image:await loadArtwork(c,priority)};
+ return {card:c,image:await loadArtwork(c,'high')};
 }
 function fillCardQueue(){
  while(cardQueue.length<3){
   const priority=cardQueue.length===0&&round===0?'high':'low';
-  cardQueue.push(poolCards.length?loadPoolCard(poolCards,priority):loadCard(priority));
+  cardQueue.push(loadCard(priority));
  }
 }
 async function takeQueuedCard(){
@@ -207,15 +207,16 @@ async function start(){
    if(!Array.isArray(pool)||!pool.length)throw Error('Static card pool is invalid.');
    return pool;
   });
+  fillCardQueue();
   try{
-   poolCards=await poolPromise;
+   const pool=await poolPromise;
+   const item=await loadPoolCard(pool);
+   await display(item);
+   fillCardQueue();
   }catch(poolError){
-   console.warn('Static card pool unavailable; using Scryfall directly:',poolError);
+   console.warn('Static first-card pool unavailable; using Scryfall directly:',poolError);
+   const item=await takeQueuedCard();await display(item);fillCardQueue();
   }
-  fillCardQueue();
-  const item=await takeQueuedCard();
-  await display(item);
-  fillCardQueue();
  }catch(e){showError(e)}
 }
 async function next(){
