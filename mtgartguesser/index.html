@@ -37,7 +37,7 @@
 const $ = id => document.getElementById(id), API = 'https://api.scryfall.com';
 const colorOrder = ['W','U','B','R','G'], colorNames = {W:'White',U:'Blue',B:'Black',R:'Red',G:'Green'};
 const modeNames = {pt:'Power / Toughness',cmc:'Mana Value',colors:'Color Identity',set:'Set'};
-let mode='pt', card=null, nextCard=null, nextPromise=null, round=0, seen=new Set(), sets=[], setsPromise=null;
+let mode='pt', card=null, cardQueue=[], round=0, seen=new Set(), sets=[], setsPromise=null;
 let pt={power:null,toughness:null}, locked=false, loadingNext=false;
 const freshStats = () => ({score:0,streak:0,best:0});
 let statsByMode = {pt:freshStats(),cmc:freshStats(),colors:freshStats(),set:freshStats()};
@@ -69,8 +69,26 @@ async function randomCreature(){
  seen.add(c.id);if(seen.size>40)seen.delete(seen.values().next().value);
  return c;
 }
-function preload(url){return new Promise((resolve,reject)=>{const im=new Image();im.fetchPriority='low';im.onload=()=>resolve(url);im.onerror=()=>reject(Error('Artwork failed to load'));im.src=url})}
-async function loadCard(){const c=await randomCreature();preload(art(c)).catch(e=>console.warn('Artwork preload failed',e));return c}
+async function loadCard(priority='low'){
+ const c=await randomCreature(),url=art(c);
+ if(!url)throw Error('Artwork is unavailable for this creature.');
+ const image=new Image();image.fetchPriority=priority;image.decoding='async';
+ await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(Error('Artwork failed to load'));image.src=url});
+ try{await image.decode()}catch(e){}
+ return {card:c,image};
+}
+function fillCardQueue(){
+ while(cardQueue.length<3){
+  const priority=cardQueue.length===0&&round===0?'high':'low';
+  cardQueue.push(loadCard(priority));
+ }
+}
+async function takeQueuedCard(){
+ fillCardQueue();
+ const pending=cardQueue.shift();
+ try{const item=await pending;fillCardQueue();return item}
+ catch(e){fillCardQueue();throw e}
+}
 function showError(e){
  $('placeholder').hidden=false;$('placeholder').textContent=e?.message||'Could not load a creature.';
  $('artImage').hidden=true;
@@ -164,29 +182,22 @@ async function buildAnswers(){
  },o.prefix?'<span class="choice-symbol">'+esc(o.prefix)+'</span>':'')));
  area.append(grid);
 }
-async function display(c){
- card=c;round++;resetRound();$('placeholder').hidden=true;
- const img=$('artImage');img.hidden=false;img.style.opacity='0';img.loading='eager';img.fetchPriority='high';img.decoding='async';
- img.onload=()=>img.style.opacity='1';img.onerror=()=>showError(new Error('Artwork image could not be displayed.'));
- img.src=art(c);
+async function display(item){
+ const c=item.card;card=c;round++;resetRound();$('placeholder').hidden=true;
+ const img=item.image,oldImg=$('artImage');img.id='artImage';img.alt='Random Magic creature artwork';img.hidden=false;img.style.opacity='1';img.onerror=()=>showError(new Error('Artwork image could not be displayed.'));
+ oldImg.replaceWith(img);
  $('artCredit').innerHTML='Art by '+esc(c.artist||'Unknown artist')+' · <a href="'+esc(c.scryfall_uri)+'" target="_blank" rel="noopener">View card on Scryfall</a>'; $('hintText').textContent='';
  setQuestion();buildAnswers().catch(e=>console.warn('Answer choices failed to build',e));
 }
-async function prefetch(){
- if(nextCard)return nextCard;
- if(!nextPromise)nextPromise=loadCard().then(c=>{nextCard=c;return c}).catch(e=>{console.warn('Next creature preload failed',e);return null}).finally(()=>{nextPromise=null});
- return nextPromise;
-}
 async function start(){
- try{$('placeholder').hidden=false;$('placeholder').textContent='Summoning a creature…';const c=await randomCreature();await display(c);prefetch()}
+ try{$('placeholder').hidden=false;$('placeholder').textContent='Summoning a creature…';fillCardQueue();const item=await takeQueuedCard();await display(item);fillCardQueue()}
  catch(e){showError(e)}
 }
 async function next(){
  if(loadingNext)return;loadingNext=true;$('nextButton').disabled=true;$('nextButton').textContent='Loading creature…';
  try{
-  let c=nextCard||(nextPromise?await nextPromise:null);nextCard=null;
-  if(!c)c=await loadCard();
-  $('nextButton').disabled=false;await display(c);prefetch();
+  const item=await takeQueuedCard();
+  $('nextButton').disabled=false;await display(item);fillCardQueue();
  }catch(e){$('nextButton').disabled=false;showError(e)}
  finally{loadingNext=false}
 }
