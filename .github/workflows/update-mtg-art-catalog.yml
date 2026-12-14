@@ -35,5 +35,8 @@ jobs:
             echo "Catalog is unchanged."
           else
             git commit -m "Update MTG Art Guesser card catalog"
-            git push
+            # Other site/version commits may land while the bulk download runs.
+            # Rebase the generated catalog commit onto the newest main before pushing.
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
