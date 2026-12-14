@@ -111,10 +111,10 @@ async function warmCardPool(){
  poolWarmupStarted=true;
  try{
   const first=await fetchPoolPage(1),pageCount=Math.ceil((first.total_cards||0)/175);
-  if(pageCount<3)throw Error('Not enough card pages to build the local sample.');
-  const pages=shuffle(Array.from({length:pageCount-1},(_,i)=>i+2)).slice(0,2);
-  const rest=await Promise.all(pages.map(fetchPoolPage));
-  const pool=shuffle([...(first.data||[]),...rest.flatMap(p=>p.data||[])].map(compactPoolCard).filter(Boolean)).slice(0,500);
+  if(pageCount<4)throw Error('Not enough card pages to build the local sample.');
+  const pages=shuffle(Array.from({length:pageCount-1},(_,i)=>i+2)).slice(0,3);
+  const samplePages=await Promise.all(pages.map(fetchPoolPage));
+  const pool=shuffle(samplePages.flatMap(p=>p.data||[]).map(compactPoolCard).filter(Boolean)).slice(0,500);
   if(pool.length===500)localStorage.setItem(POOL_KEY,JSON.stringify(pool));
  }catch(e){console.warn('Local first-card sample could not be prepared:',e);poolWarmupStarted=false}
 }
